@@ -1,5 +1,4 @@
 import java.util.Random;
-<<<<<<< HEAD
 
 import java.util.Scanner;
 
@@ -157,8 +156,4 @@ public class Blackjack {
             soldes[1][i] = cagnotteActuelles[i];
         }
         return soldes;
-}
-
-
->>>>>>> aa8984d3ee179262b14e6a5f4fc378d92b71ed11
 }
