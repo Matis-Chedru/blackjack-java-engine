@@ -27,7 +27,7 @@ public class Blackjack {
     public static int nbJoueur(){
         output.println("Donnez un nombre de joueur entre 1 et 6");
         int nbJ=input.nextInt();
-        while(nbJ<1 && nbJ>6){
+        while(nbJ<1 || nbJ>6){
                 output.println("Réponse incorrecte!");
                 output.println("Donnez un nombre de joueur entre 1 et 6");
                 nbJ=input.nextInt();
@@ -36,9 +36,9 @@ public class Blackjack {
     }
 
     public static int nbPaquet(){
-        System.out.println("Donnez un nombre de paquet de carte utilise (de 52 cartes) entre 1 et 8");
+        output.println("Donnez un nombre de paquet de carte utilise (de 52 cartes) entre 1 et 8");
         int nbP=input.nextInt();
-        while(nbP<1 && nbP>8){
+        while(nbP<1 || nbP>8){
                 output.println("Réponse incorrecte!");
                 output.println("Donnez un nombre de paquet de carte utilise (de 52 cartes) entre 1 et 8");
                 nbP=input.nextInt();
@@ -148,12 +148,115 @@ public class Blackjack {
             if (tousMiseZero) {
                 partieEnCours = false;
             } else {
+                output.println("Et le combat cessa faute de combattants.");
             }
-    }
-    output.println("Et le combat cessa faute de combattants.");
-
+        }
         for (int i = 0; i < nbJoueurs; i++) {
             soldes[1][i] = cagnotteActuelles[i];
         }
         return soldes;
+    }
+
+    public static boolean[] playGround(boolean[] participant, double[] soldes, int[][] sabot){
+        int[][] mainJoueur=new int[participant.length+1][21];
+        //Je défini le numérro du croupier, ce sera utile pour les mains.
+        int croupier=participant.length;
+        double[] mise=new double[participant.length];
+        for(int i=0; i<participant.length; i++){
+            //Définir la mise des joueurs
+            if(participant[i]!=false){
+                output.println("Veuillez entrer votre mise entre 0 et "+soldes[i]);
+                mise[i]=input.nextDouble();
+                while(mise[i]<0.0 || mise[i]>soldes[i]){
+                    output.println("Réponse incorrecte!");
+                    output.println("Veuillez entrer votre mise entre 0 et "+soldes[i]);
+                    mise=input.nextDouble();
+                }
+                soldes[i]=soldes[i]-mise[i];
+                if(mise[i]==0.0){
+                    participant[i]=false;
+                }
+            }
+        }
+        //Pour ce qui en est du sabot (voir mail du 26 oct, je ne sais pas
+        //s'il faut en faire un nouveau mélanger ou juste prendre aléatoirement des cartes du sabot de base)
+        for(int i=0; i<participant.length; i++){
+            //Je configure la main des joueurs dans une matrice (mainJoueur)
+            if(participant[i]!=false){
+                for(int k=0; k<2; k++){
+                    do{
+                        int paquet=random.nextInt(sabot.length);
+                        int carte=random.nextInt(52);
+                    }while(sabot[paquet][carte]==0);
+                    mainJoueur[i][k]=sabot[paquet][carte];
+                    sabot[paquet][carte]=0;
+                }
+            }
+        }
+        for(int k=0; k<2; k++){
+            do{
+                int paquet=random.nextInt(sabot.length);
+                int carte=random.nextInt(52);
+            }while(sabot[paquet][carte]==0);
+            mainJoueur[croupier][k]=sabot[paquet][carte];
+            sabot[paquet][carte]=0;
+        }
+        output.println("Le croupier à comme première carte: "+mainJoueur[croupier][0]);
+        for(int i=0; i<participant.length; i++){
+            if(participant[i]!=false){
+                output.println("Joueur "+(i+1)+" votre main est composée de: "+mainJoueur[i][0]+" et "+mainJoueur[i][1]);
+                output.println("Voulez vous tirer une carte suplémentaire ? (true/false)");
+                boolean tirage=input.nextBoolean();
+                k=3;
+                while(tirage==true){
+                    do{
+                        int paquet=random.nextInt(sabot.length);
+                        int carte=random.nextInt(52);
+                    }while(sabot[paquet][carte]==0);
+                    mainJoueur[i][k]=sabot[paquet][carte];
+                    sabot[paquet][carte]=0;
+                    k++;
+                    output.println("Joueur "+(i+1)+" votre main à un total de : "+getTotal(mainJoueur[i]));
+                    //jsp si on a droit à la commande getTotal
+                    output.println("Voulez vous tirer une carte suplémentaire ? (true/false)");
+                    tirage=input.nextBoolean();
+                }
+            }
+        }
+        k=3;
+        while(getTotal(mainJoueur[croupier])<17){
+            do{
+                int paquet=random.nextInt(sabot.length);
+                int carte=random.nextInt(52);
+            }while(sabot[paquet][carte]==0);
+            mainJoueur[croupier][k]=sabot[paquet][carte];
+            sabot[paquet][carte]=0;
+            k++;
+        }
+        //Maintenant je definis les résultats. J'èspère avoir représenter tous les cas.
+        for(int i=0; i<participant.length; i++){
+            if(participant[i]!=false){
+                int totalJ=getTotal(mainJoueur[i]);
+                int totalC=getTotal(mainJoueur[croupier]);
+                if(totalJ==21 && totalC==21){
+                    soldes[i]=soldes[i]+mise[i];
+                }
+                else if(totalJ==21){
+                    soldes[i]=soldes[i]+3*mise[i];
+                }
+                else if(totalJ<21 && totalJ>totalC){
+                    soldes[i]=soldes[i]+2.5*mise[i];
+                }
+                else if(totalJ==totalC){
+                    soldes[i]=soldes[i]+mise[i];
+                }
+            }
+        }
+        for(int i=0; i<participant.length; i++){
+            if(soldes[i]==0.0){
+                participant[i]=false;
+            }
+        }
+        return participant;
+    }
 }
