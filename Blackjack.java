@@ -81,7 +81,7 @@ public class Blackjack {
 
 
     public static double [] [] playGame(int nbJoueurs, int nbPaquets) {
-        int[][] sabot= new int[nbPaquets][52];
+        int[] sabot= new int[nbPaquets*52];
         double[][] soldes = new double[2][nbJoueurs];
         double[] cagnotteActuelles = new double[nbJoueurs];
         //J'initialise le sabot pour que chaques 4 cartes la valeur des cartes soient entre 2 et 11
@@ -90,14 +90,14 @@ public class Blackjack {
                 int nb=2;
                 int j2=j;
                 for (int k=0; k<4;k++){
-                    sabot[i][j2]=nb;
+                    sabot[j2]=nb;
                     j2+=1;
                 }
                 nb+=1;
             }
-            for(int j=0; j<52; j++){
-                if(sabot[i][j]>11){
-                    sabot[i][j]=10;
+            for(int j=0; j<52*nbPaquets; j++){
+                if(sabot[j]>11){
+                    sabot[j]=10;
                 }
             }
         }
@@ -157,7 +157,7 @@ public class Blackjack {
         return soldes;
     }
 
-    public static boolean[] playGround(boolean[] participant, double[] soldes, int[][] sabot){
+    public static boolean[] playGround(boolean[] participant, double[] soldes, int[] sabot){
         int[][] mainJoueur=new int[participant.length+1][21];
         //Je défini le numérro du croupier, ce sera utile pour les mains.
         int croupier=participant.length;
@@ -185,23 +185,21 @@ public class Blackjack {
             if(participant[i]!=false){
                 for(int k=0; k<2; k++){
                     do{
-                        int paquet=random.nextInt(sabot.length);
-                        int carte=random.nextInt(52);
-                    }while(sabot[paquet][carte]==0);
-                    mainJoueur[i][k]=sabot[paquet][carte];
-                    sabot[paquet][carte]=0;
+                        int carte=random.nextInt(sabot.length);
+                    }while(sabot[carte]==0);
+                    mainJoueur[i][k]=sabot[carte];
+                    sabot[carte]=0;
                 }
             }
         }
         for(int k=0; k<2; k++){
             do{
-                int paquet=random.nextInt(sabot.length);
-                int carte=random.nextInt(52);
-            }while(sabot[paquet][carte]==0);
-            mainJoueur[croupier][k]=sabot[paquet][carte];
-            sabot[paquet][carte]=0;
+                int carte=random.nextInt(sabot.length);
+            }while(sabot[carte]==0);
+            mainJoueur[croupier][k]=sabot[carte];
+            sabot[carte]=0;
         }
-        output.println("Le croupier à comme première carte: "+mainJoueur[croupier][0]);
+        output.println("Le croupier à comme première carte: "+mainJoueur[nbcroupier][0]);
         for(int i=0; i<participant.length; i++){
             if(participant[i]!=false){
                 output.println("Joueur "+(i+1)+" votre main est composée de: "+mainJoueur[i][0]+" et "+mainJoueur[i][1]);
@@ -210,11 +208,10 @@ public class Blackjack {
                 k=3;
                 while(tirage==true){
                     do{
-                        int paquet=random.nextInt(sabot.length);
-                        int carte=random.nextInt(52);
-                    }while(sabot[paquet][carte]==0);
-                    mainJoueur[i][k]=sabot[paquet][carte];
-                    sabot[paquet][carte]=0;
+                        int carte=random.nextInt(sabot.length);
+                    }while(sabot[carte]==0);
+                    mainJoueur[i][k]=sabot[carte];
+                    sabot[carte]=0;
                     k++;
                     output.println("Joueur "+(i+1)+" votre main à un total de : "+getTotal(mainJoueur[i]));
                     //jsp si on a droit à la commande getTotal
@@ -226,11 +223,10 @@ public class Blackjack {
         k=3;
         while(getTotal(mainJoueur[croupier])<17){
             do{
-                int paquet=random.nextInt(sabot.length);
-                int carte=random.nextInt(52);
-            }while(sabot[paquet][carte]==0);
-            mainJoueur[croupier][k]=sabot[paquet][carte];
-            sabot[paquet][carte]=0;
+                int carte=random.nextInt(sabot.length)
+            }while(sabot[carte]==0);
+            mainJoueur[croupier][k]=sabot[carte];
+            sabot[carte]=0;
             k++;
         }
         //Maintenant je definis les résultats. J'èspère avoir représenter tous les cas.
