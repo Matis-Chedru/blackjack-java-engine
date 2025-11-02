@@ -157,7 +157,7 @@ public class Blackjack {
         return soldes;
     }
 
-    public static boolean[] playGround(boolean[] participant, double[] soldes, int[] sabot){
+    public static boolean[] playRound(boolean[] participant, double[] soldes, int[] sabot){
         int[][] mainJoueur=new int[participant.length+1][21];
         //Je défini le numérro du croupier, ce sera utile pour les mains.
         int croupier=participant.length;
@@ -206,7 +206,8 @@ public class Blackjack {
                 output.println("Voulez vous tirer une carte suplémentaire ? (true/false)");
                 boolean tirage=input.nextBoolean();
                 k=3;
-                while(tirage==true){
+                int compteur=0
+                while(tirage==true || compteur<4){
                     do{
                         int carte=random.nextInt(sabot.length);
                     }while(sabot[carte]==0);
@@ -217,6 +218,7 @@ public class Blackjack {
                     //jsp si on a droit à la commande getTotal
                     output.println("Voulez vous tirer une carte suplémentaire ? (true/false)");
                     tirage=input.nextBoolean();
+                    compteur+=1;
                 }
             }
         }
