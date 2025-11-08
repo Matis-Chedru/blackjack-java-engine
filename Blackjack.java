@@ -1,164 +1,236 @@
 import java.util.Random;
-
 import java.util.Scanner;
-
 import java.util.Locale;
-
 import java.io.PrintStream;
-
 
 public class Blackjack {
 
-
     public static Scanner input = new Scanner(System.in).useLocale(Locale.US);
-
     public static PrintStream output = System.out;
-
     public static Random random = new Random();
 
     public static void main(String[] args) {
-
-        int nbJ=nbJoueur();
-        int nbP=nbPaquet();
-        playGame(nbJ, nbP);
-
+        int nbJoueurs = askNbJoueurs();
+        int nbPaquets = askNbPaquets();
+        playGame(nbJoueurs, nbPaquets);
     }
 
-    public static int nbJoueur(){
-        output.println("Donnez un nombre de joueur entre 1 et 6");
-        int nbJ=input.nextInt();
-        while(nbJ<1 && nbJ>6){
-                output.println("Réponse incorrecte!");
-                output.println("Donnez un nombre de joueur entre 1 et 6");
-                nbJ=input.nextInt();
+    // Demande le nombre de joueurs et le valide.
+    public static int askNbJoueurs() {
+        int nbJ;
+        do {
+            output.print("Donner le nombre de joueurs (entre 1 et 6) : ");
+            nbJ = input.nextInt();
+            if (nbJ < 1 || nbJ > 6) {
+                output.println("Réponse incorrecte !");
             }
+        } while (nbJ < 1 || nbJ > 6);
         return nbJ;
     }
 
-    public static int nbPaquet(){
-        System.out.println("Donnez un nombre de paquet de carte utilise (de 52 cartes) entre 1 et 8");
-        int nbP=input.nextInt();
-        while(nbP<1 && nbP>8){
-                output.println("Réponse incorrecte!");
-                output.println("Donnez un nombre de paquet de carte utilise (de 52 cartes) entre 1 et 8");
-                nbP=input.nextInt();
+    // Demande le nombre de paquets et le valide.
+    public static int askNbPaquets() {
+        int nbP;
+        do {
+            output.print("Donner le nombre de paquets de 52 cartes utilisés (entre 1 et 8) : ");
+            nbP = input.nextInt();
+            if (nbP < 1 || nbP > 8) {
+                output.println("Réponse incorrecte !");
             }
+        } while (nbP < 1 || nbP > 8);
         return nbP;
     }
-//J'enlève cette fonction puisqu'on la retrouve dans Playgame, non ?
-    //public static double[] sommeJoueur(int nbJ){
-        //double[] sommeTab = new double[nbJ];
-        //for (int i=0; i<nbJ; i++){
-            //System.out.println("Donner la somme en Euros que possède le joueur 1 (entre 1.0 et 1000000.0)");
-            //double nb=input.nextDouble();
-            //while(nb<1.0 && nb>1000000.0){
-                //output.println("Réponse incorrecte!");
-                //output.println("Donner la somme en Euros que possède le joueur 1 (entre 1.0 et 1000000.0)");
-                //nb=input.nextDouble();
-            //}
-            //sommeTab[i]=nb;
-        //}
-        //return sommeTab;
-    //}
-
-    public static double[] miseJoueur(int nbJ, double[] somme){
-        double[] miseJ = new double[nbJ];
-        for (int i=0; i<nbJ; i++){
-            output.println("Joueur"+(i+1)+"donne ta mise en Euros (entre 0.0 et "+somme[i]+")");
-            double mise=input.nextDouble();
-            while(mise<0.0 && mise>somme[i]){
-                output.println("Réponse incorrecte!");
-                output.println("Joueur"+(i+1)+"donne ta mise en Euros (entre 0.0 et "+somme[i]+")");
-                mise=input.nextDouble();
-            }
-            miseJ[i]=mise;
-        }
-        return miseJ;
-    }
 
 
+    // Gère la session de jeu complète.
+    public static double[][] playGame(int nbJoueurs, int nbPaquets) {
 
-
-
-    public static double [] [] playGame(int nbJoueurs, int nbPaquets) {
-        int[][] sabot= new int[nbPaquets][52];
         double[][] soldes = new double[2][nbJoueurs];
         double[] cagnotteActuelles = new double[nbJoueurs];
-        //J'initialise le sabot pour que chaques 4 cartes la valeur des cartes soient entre 2 et 11
-        for (int i = 0; i < nbPaquets; i++) {
-            for (int j = 0; j < 52; j+=4) {
-                int nb=2;
-                int j2=j;
-                for (int k=0; k<4;k++){
-                    sabot[i][j2]=nb;
-                    j2+=1;
-                }
-                nb+=1;
-            }
-            for(int j=0; j<52; j++){
-                if(sabot[i][j]>11){
-                    sabot[i][j]=10;
+        boolean[] participantsActifs = new boolean[nbJoueurs];
+
+        // 1 Créer le sabot
+        // Convention T[0] = nombre de cartes
+        int nbCartesTotal = nbPaquets * 52;
+        int[] sabot = new int[nbCartesTotal + 1]; // +1 pour T[0]
+        sabot[0] = nbCartesTotal;
+        int index = 1; // Les cartes commencent à l'indice 1
+
+        for (int p = 0; p < nbPaquets; p++) {
+            for (int s = 0; s < 4; s++) { // 4 couleurs
+                for (int v = 1; v <= 13; v++) { // Valeurs 1 (As) à 13 (Roi)
+                    sabot[index] = v;
+                    index++;
                 }
             }
         }
-        for  (int i = 0; i < nbJoueurs; i++) {
+
+        // 2 Demander les soldes initiaux
+        for (int i = 0; i < nbJoueurs; i++) {
             double somme;
             do {
-                output.print("Donnez la somme en Euros que possède le joueur " + (i + 1) + " (entre 1.0 et 1000000.0): ");
+                output.print("Donner la somme en Euros que possède le joueur " + (i + 1) + " (entre 1.0 et 1000000.0) : ");
                 somme = input.nextDouble();
                 if (somme < 1.0 || somme > 1000000.0) {
-                    output.println("Réponse incorrecte ! ");
+                    output.println("Réponse incorrecte !");
                 }
             } while (somme < 1.0 || somme > 1000000.0);
 
             soldes[0][i] = somme;
             cagnotteActuelles[i] = somme;
+            participantsActifs[i] = true;
         }
+
+        // Boucle de Jeu
         boolean partieEnCours = true;
         int numeroPartie = 1;
 
-        while(partieEnCours) {
+        while (partieEnCours) {
+            output.println(); // Ligne vide avant le titre de la partie
             if (numeroPartie == 1) {
-                output.println("       PREMIÈRE PARTIE");
+                output.println("    PREMIÈRE PARTIE"); // 4 espaces
             } else {
-                output.println("       PARTIE N°" + numeroPartie);
+                output.println("    NOUVELLE PARTIE ?"); // 4 espaces
             }
-            output.println("    Choix des mises");
-            output.println("Pour arrêter de jouer, entrez une mise de 0, cet arrêt sera definitif.");
-            output.println("Sinon, choisir une mise strictement positive.");
+            output.println(); // Ligne vide après le titre
 
-            double[] mises = new double[nbJoueurs];
-            for (int i = 0; i < nbJoueurs; i++) {
-                double mise;
-                do {
-                    output.print("Joueur " + (i + 1) + ", donne ta mise en Euros (entre 0.0 et " + cagnotteActuelles[i] + "): ");
-                    mise = input.nextDouble();
-                    if (mise < 0.0 || mise > cagnotteActuelles[i]) {
-                        output.println("Réponse incorrecte ! ");
-                    }
-                } while (mise < 0.0 || mise > cagnotteActuelles[i]);
-                mises[i] = mise;
-            }
-            boolean tousMiseZero = true;
-            for (int i = 0; i < nbJoueurs; i++) {
-                if (mises[i] > 0) {
-                    tousMiseZero = false;
-                }
-            }
-            if (tousMiseZero) {
-                partieEnCours = false;
-            } else {
-            }
-    }
-    output.println("Et le combat cessa faute de combattants.");
+            // playRound gère une partie
+            // retourne false si on arrête
+            partieEnCours = playRound(participantsActifs, cagnotteActuelles, sabot);
 
+            numeroPartie++;
+        }
+
+        // Fin de Jeu
+        // Message de fin
+        output.println("Et le combat cessa faute de combattants.");
+
+        // Préparer la matrice de retour
         for (int i = 0; i < nbJoueurs; i++) {
             soldes[1][i] = cagnotteActuelles[i];
         }
         return soldes;
-}
+    }
 
 
+    //Gère une seule manche de jeu.
+    public static boolean playRound(boolean[] active, double[] money, int[] deck) {
 
+        // PHASE 1 : MISES
+        // On crée le tableau pour stocker les mises de ce tour
+        double[] bets = new double[active.length];
+
+        // Affichage des en-têtes (Trace 1)
+        output.println("Choix des mises ");
+        output.println();
+        output.println("Pour arrêter de jouer, choisir la mise 0, cet arrêt sera définitif.");
+        output.println("Sinon, choisir une mise strictement positive.");
+        output.println(); // Ligne vide avant le premier joueur
+
+        // A FAIRE : Appeler collectBets ou mettre la logique ici
+
+        //PHASE 2 : MÉLANGE ET DISTRIBUTION
+
+        //PHASE 3 : TIRAGE
+
+        //PHASE 4 : PAIEMENT
+
+        // Pour l'instant, on retourne 'false' pour passer la Trace 1
+        return false;
+    }
+
+    //Gère la saisie des mises pour tous les joueurs actifs.
+    public static void collectBets(boolean[] playerIsActive, double[] playerMoney, double[] playerBet) {
+
+        // D'abord, on affiche les en-têtes (comme dans la Trace 1)
+        // Le prof veut qu'on affiche ça avant de demander la 1ere mise
+        output.println("Choix des mises "); // Espace à la fin
+        output.println();
+        output.println("Pour arrêter de jouer, choisir la mise 0, cet arrêt sera définitif.");
+        output.println("Sinon, choisir une mise strictement positive.");
+        output.println(); // Ligne vide avant le premier joueur
+
+        for (int i = 0; i < playerIsActive.length; i++) {
+            if (playerIsActive[i] == true) { // On check si le joueur joue encore
+
+                double mise; // On déclare la mise ici pour la boucle
+
+                // J'ajoute une boucle do-while pour la validation (le prof le demande dans la Trace 2 et c'est logique)
+                do {
+                    // J'ai corrigé le texte pour qu'il soit comme la trace
+                    // et j'ai mis 'print' pour que la réponse soit sur la même ligne
+                    // ton ancien code avait Veyez enttrer mdrrrr
+                    output.print("Joueur " + (i + 1) + ", donne ta mise en Euros (entre 0.0 et " + playerMoney[i] + ") : ");
+                    mise = input.nextDouble();
+
+                    // On vérifie si c'est pas bon
+                    if (mise < 0.0 || mise > playerMoney[i]) {
+                        output.println("Réponse incorrecte !"); // Le texte exact du prof
+                    }
+                } while (mise < 0.0 || mise > playerMoney[i]); // On redemande si c'est en dehors
+
+                // On stocke la mise
+                playerBet[i] = mise;
+
+                if (playerBet[i] == 0.0) {
+                    playerIsActive[i] = false; // Le joueur arrête
+                }
+                // On enlève la mise du solde
+                playerMoney[i] = playerMoney[i] - playerBet[i];
+            }
+        }
+    }
+
+    //Vérifie s'il reste au moins un joueur actif.
+    public static boolean playersRemain(boolean[] playerIsActive) {
+        for (int i = 0; i < playerIsActive.length; i++) {
+            if (playerIsActive[i]) { // On vérifie la case i
+                return true; // en minuscule
+            }
+        }
+        return false; // en minuscule
+    }
+
+
+    // FONCTION VIDE POUR LE MOMENT, A REMPLIR PLUS TARD
+
+
+    //Retourne le nombre de cartes dans un tableau.
+    //(Code fourni par le prof).
+    public static int cardsNumber(int[] T) {
+        return T[0];
+    }
+
+
+    //Crée un sabot de N paquets.
+    public static int[] generateCards(int n) {
+        return new int[1];
+    }
+
+
+    //Mélange le sabot.
+    public static void shuffleCards(int[] deck) {
+
+    }
+
+    // Tire une carte du sabot (deck) et l'ajoute à la main (hand).
+    public static int drawCard(int[] deck, int[] hand) {
+        return 1;
+    }
+
+    // Distribue les 2 cartes initiales.
+    public static void dealInitialCards(boolean[] playerIsActive, int[][] playerHand, int[] dealerHand, int[] deck) {
+
+    }
+
+    // Convertit la valeur d'une carte (1-13) en son nom (String).
+    public static String cardName(int carte) {
+        return "";
+    }
+
+    // Calcule le nouveau solde du joueur après la manche.
+    public static double playerNewMoney(double pMoney, double pBet, int pScore, int dealerScore) {
+        return 0.0;
+    }
 
 }
