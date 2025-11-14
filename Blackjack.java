@@ -1,7 +1,7 @@
+import java.io.PrintStream;
+import java.util.Locale;
 import java.util.Random;
 import java.util.Scanner;
-import java.util.Locale;
-import java.io.PrintStream;
 
 public class Blackjack {
 
@@ -10,6 +10,8 @@ public class Blackjack {
     public static Random random = new Random();
 
     public static void main(String[] args) {
+        int[] t = generateCards(2);
+        showTab(t);
         int nbJoueurs = askNbJoueurs();
         int nbPaquets = askNbPaquets();
         playGame(nbJoueurs, nbPaquets);
@@ -41,7 +43,6 @@ public class Blackjack {
         return nbP;
     }
 
-
     // Gère la session de jeu complète.
     public static double[][] playGame(int nbJoueurs, int nbPaquets) {
 
@@ -69,7 +70,8 @@ public class Blackjack {
         for (int i = 0; i < nbJoueurs; i++) {
             double somme;
             do {
-                output.print("Donner la somme en Euros que possède le joueur " + (i + 1) + " (entre 1.0 et 1000000.0) : ");
+                output.print(
+                        "Donner la somme en Euros que possède le joueur " + (i + 1) + " (entre 1.0 et 1000000.0) : ");
                 somme = input.nextDouble();
                 if (somme < 1.0 || somme > 1000000.0) {
                     output.println("Réponse incorrecte !");
@@ -112,8 +114,7 @@ public class Blackjack {
         return soldes;
     }
 
-
-    //Gère une seule manche de jeu.
+    // Gère une seule manche de jeu.
     public static boolean playRound(boolean[] active, double[] money, int[] deck) {
 
         // PHASE 1 : MISES
@@ -129,17 +130,17 @@ public class Blackjack {
 
         // A FAIRE : Appeler collectBets ou mettre la logique ici
 
-        //PHASE 2 : MÉLANGE ET DISTRIBUTION
+        // PHASE 2 : MÉLANGE ET DISTRIBUTION
 
-        //PHASE 3 : TIRAGE
+        // PHASE 3 : TIRAGE
 
-        //PHASE 4 : PAIEMENT
+        // PHASE 4 : PAIEMENT
 
         // Pour l'instant, on retourne 'false' pour passer la Trace 1
         return false;
     }
 
-    //Gère la saisie des mises pour tous les joueurs actifs.
+    // Gère la saisie des mises pour tous les joueurs actifs.
     public static void collectBets(boolean[] playerIsActive, double[] playerMoney, double[] playerBet) {
 
         // D'abord, on affiche les en-têtes (comme dans la Trace 1)
@@ -155,12 +156,14 @@ public class Blackjack {
 
                 double mise; // On déclare la mise ici pour la boucle
 
-                // J'ajoute une boucle do-while pour la validation (le prof le demande dans la Trace 2 et c'est logique)
+                // J'ajoute une boucle do-while pour la validation (le prof le demande dans la
+                // Trace 2 et c'est logique)
                 do {
                     // J'ai corrigé le texte pour qu'il soit comme la trace
                     // et j'ai mis 'print' pour que la réponse soit sur la même ligne
                     // ton ancien code avait Veyez enttrer mdrrrr
-                    output.print("Joueur " + (i + 1) + ", donne ta mise en Euros (entre 0.0 et " + playerMoney[i] + ") : ");
+                    output.print(
+                            "Joueur " + (i + 1) + ", donne ta mise en Euros (entre 0.0 et " + playerMoney[i] + ") : ");
                     mise = input.nextDouble();
 
                     // On vérifie si c'est pas bon
@@ -181,7 +184,7 @@ public class Blackjack {
         }
     }
 
-    //Vérifie s'il reste au moins un joueur actif.
+    // Vérifie s'il reste au moins un joueur actif.
     public static boolean playersRemain(boolean[] playerIsActive) {
         for (int i = 0; i < playerIsActive.length; i++) {
             if (playerIsActive[i]) { // On vérifie la case i
@@ -191,24 +194,42 @@ public class Blackjack {
         return false; // en minuscule
     }
 
-
     // FONCTION VIDE POUR LE MOMENT, A REMPLIR PLUS TARD
 
-
-    //Retourne le nombre de cartes dans un tableau.
-    //(Code fourni par le prof).
+    // Retourne le nombre de cartes dans un tableau.
+    // (Code fourni par le prof).
     public static int cardsNumber(int[] T) {
         return T[0];
     }
 
-
-    //Crée un sabot de N paquets.
-    public static int[] generateCards(int n) {
-        return new int[1];
+    public static void showTab(int[] t) {
+        for (int i = 0; i < t.length; i++) {
+            output.print(t[i] + " ");
+        }
+        output.println();
     }
 
+    // Crée un sabot de N paquets.
+    public static int[] generateCards(int n) {
+        int[] sabot = new int[n * 52 + 1];
+        sabot[0] = 0;
+        for (int i = 1; i <= n; i++) {
+            int nb = 1;
+            for (int j = ((i * 52) + 1); j < 52*(i+1); j++) {
+                output.println(nb);
+                int j2 = j;
+                for (int k = 0; k < 4; k++) {
+                    sabot[j2] = nb;
+                    j2 += 1;
+                }
+                nb += 1;
+                j = j2 - 1;
+            }
+        }
+        return sabot;
+    }
 
-    //Mélange le sabot.
+    // Mélange le sabot.
     public static void shuffleCards(int[] deck) {
 
     }
