@@ -250,6 +250,16 @@ public class Blackjack {
         return nb;
     }
 
+    public static void displayGameInit(boolean[] playerIsActive, double[] playerMoney, double[] playerBet, int[][] playerHand, int dealerVisibleCard) {
+        for (int i = 0; i < playerIsActive.length; i++) {
+            if (playerIsActive[i]) {
+                output.println("Joueur " + (i + 1) + " : solde = " + playerMoney[i] + " € / mise = " + playerBet[i] + " € / cartes : " + cardName(playerHand[i][0]) + " et " + cardName(playerHand[i][1]));
+            }
+        }
+        output.println("Le croupier a les cartes " + cardName(dealerVisibleCard) + " et ? .");
+}
+
+
     // Distribue les 2 cartes initiales.
     public static void dealInitialCards(boolean[] playerIsActive, int[][] playerHand, int[] dealerHand, int[] deck) {
         for (int i = 0; i < playerIsActive.length; i++) {
