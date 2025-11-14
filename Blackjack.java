@@ -293,4 +293,12 @@ public class Blackjack {
         return 0.0;
     }
 
+    public static int dealerPlayTurn(int[] mainCroupier, int[] deck) {
+        return 2;
+    }
+
+    public static int playerPlayTurn(int i, double pMoney, double pBet, int[] pHand, int[] deck) {
+        return 2;
+    }
+
 }
