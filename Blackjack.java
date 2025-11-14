@@ -96,17 +96,12 @@ public class Blackjack {
             }
             output.println(); // Ligne vide après le titre
 
-            // playRound gère une partie
-            // retourne false si on arrête
             partieEnCours = playRound(participantsActifs, cagnotteActuelles, sabot);
-
             numeroPartie++;
         }
-
         // Fin de Jeu
         // Message de fin
         output.println("Et le combat cessa faute de combattants.");
-
         // Préparer la matrice de retour
         for (int i = 0; i < nbJoueurs; i++) {
             soldes[1][i] = cagnotteActuelles[i];
@@ -216,7 +211,6 @@ public class Blackjack {
         for (int i = 1; i <= n; i++) {
             int nb = 1;
             for (int j = ((i * 52) + 1); j < 52*(i+1); j++) {
-                output.println(nb);
                 int j2 = j;
                 for (int k = 0; k < 4; k++) {
                     sabot[j2] = nb;
@@ -230,23 +224,48 @@ public class Blackjack {
     }
 
     // Mélange le sabot.
-    public static void shuffleCards(int[] deck) {
-
+        public static void shuffleCards(int[] deck) {
+        for (int i = 0; i < deck.length; i++) {
+            int j = random.nextInt(deck.length);
+            int tmp = deck[i];
+            deck[i] = deck[j];
+            deck[j] = tmp;
+        }
     }
 
     // Tire une carte du sabot (deck) et l'ajoute à la main (hand).
     public static int drawCard(int[] deck, int[] hand) {
-        return 1;
+        int nb;
+        int i = 0;
+        int nbAleatoire;
+        do{
+            nbAleatoire = random.nextInt(0, deck.length);
+        } while(deck[nbAleatoire] == 0);
+        nb = deck[nbAleatoire];
+        deck[nbAleatoire] = nbAleatoire;
+        while (hand[i] != 0) {
+            i++;
+        }
+        hand[i] = nb;
+        return nb;
     }
 
     // Distribue les 2 cartes initiales.
     public static void dealInitialCards(boolean[] playerIsActive, int[][] playerHand, int[] dealerHand, int[] deck) {
-
+        for (int i = 0; i < playerIsActive.length; i++) {
+            if (playerIsActive[i]) {
+                playerHand[i][0] = drawCard(deck, playerHand[i]);
+                playerHand[i][1] = drawCard(deck, playerHand[i]);
+            }
+        }
+        dealerHand[0] = drawCard(deck, dealerHand);
+        dealerHand[1] = drawCard(deck, dealerHand);
     }
 
     // Convertit la valeur d'une carte (1-13) en son nom (String).
     public static String cardName(int carte) {
-        return "";
+        String[] names = { "as", "2", "3", "4", "5", "6", "7", "8", "9", "10", "valet", "dame", "roi" };
+        return names[carte - 1];
     }
 
     // Calcule le nouveau solde du joueur après la manche.
