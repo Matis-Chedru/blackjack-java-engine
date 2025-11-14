@@ -123,9 +123,23 @@ public class Blackjack {
         output.println("Sinon, choisir une mise strictement positive.");
         output.println(); // Ligne vide avant le premier joueur
 
-        // A FAIRE : Appeler collectBets ou mettre la logique ici
+            collectBets(active, money, bets);
+            // On vérifie s'il reste des joueurs
+            if (!playersRemain(active)) {
+                return false; // Plus de joueurs, la partie s'arrête
+            }
 
-        // PHASE 2 : MÉLANGE ET DISTRIBUTION
+            // PHASE 2 : MÉLANGE ET DISTRIBUTION
+            shuffleCards(deck); // Mélange le sabot
+
+            // Initialisation des mains
+            int[][] playerHands = new int[active.length][11]; // Max 11 cartes (4 as + 7 petites cartes)
+            int[] dealerHand = new int[11];
+
+            dealInitialCards(active, playerHands, dealerHand, deck);
+
+            // Affichage de l'état initial du jeu
+            displayGameInit(active, money, bets, playerHands, dealerHand[0]);
 
         // PHASE 3 : TIRAGE
 
@@ -182,17 +196,14 @@ public class Blackjack {
     // Vérifie s'il reste au moins un joueur actif.
     public static boolean playersRemain(boolean[] playerIsActive) {
         for (int i = 0; i < playerIsActive.length; i++) {
-            if (playerIsActive[i]) { // On vérifie la case i
-                return true; // en minuscule
+            if (playerIsActive[i]) {
+                return true;
             }
         }
-        return false; // en minuscule
+        return false;
     }
 
-    // FONCTION VIDE POUR LE MOMENT, A REMPLIR PLUS TARD
-
     // Retourne le nombre de cartes dans un tableau.
-    // (Code fourni par le prof).
     public static int cardsNumber(int[] T) {
         return T[0];
     }
@@ -258,7 +269,6 @@ public class Blackjack {
         }
         output.println("Le croupier a les cartes " + cardName(dealerVisibleCard) + " et ? .");
 }
-
 
     // Distribue les 2 cartes initiales.
     public static void dealInitialCards(boolean[] playerIsActive, int[][] playerHand, int[] dealerHand, int[] deck) {
