@@ -208,6 +208,7 @@ public class Blackjack {
         return T[0];
     }
 
+    //fonction provisoire pour vérifier nos tableaux
     public static void showTab(int[] t) {
         for (int i = 0; i < t.length; i++) {
             output.print(t[i] + " ");
@@ -253,7 +254,7 @@ public class Blackjack {
             nbAleatoire = random.nextInt(0, deck.length);
         } while(deck[nbAleatoire] == 0);
         nb = deck[nbAleatoire];
-        deck[nbAleatoire] = nbAleatoire;
+        deck[nbAleatoire] = 0;
         while (hand[i] != 0) {
             i++;
         }
@@ -293,12 +294,56 @@ public class Blackjack {
         return 0.0;
     }
 
+    // Gère le tour de jeu du croupier
     public static int dealerPlayTurn(int[] mainCroupier, int[] deck) {
+        int totalMain = 0;
+        int carte;
+        for (int i = 0; i < mainCroupier.length; i++) {
+            totalMain += mainCroupier[i];
+        }
+        while (totalMain < 17) {
+            carte = drawCard(deck, mainCroupier);
+            totalMain += carte;
+        }
+        if (totalMain == 21) {
+            return 22;
+        } else if (totalMain > 21) {
+            return 0;
+        } else {
+            return totalMain;
+        }
+    }
+
+    // Gère le tour de jeu dujoueuri+1
+    //Je ne comprend pas pourquoi en rentre autant de valeurs en paramètres j'ai peut-être pas très bien compris
+    public static int playerPlayTurn(int i, double pMoney, double pBet, int[] pHand, int[] deck) {
+        int totalMainJoueur = 0;
+        boolean tirer;
+        int carte;
+        for (int k=0; k<pHand.length; k++) {
+            totalMainJoueur += pHand[k];
+        }
+        output.println("Joueur " + (i + 1) + " votre score est de " + totalMainJoueur+ ". Voulez-vous tirer une carte ? (true/false) : ");
+        tirer = input.nextBoolean();
+        while (tirer == true) {
+            carte = drawCard(deck, pHand);
+            totalMainJoueur += carte;
+            output.println("Joueur " + (i + 1) + " votre score est de " + totalMainJoueur
+                    + ". Voulez-vous tirer une carte ? (true/false) : ");
+            tirer = input.nextBoolean();
+        }
+        if (totalMainJoueur == 21) {
+            return 22;
+        } else if (totalMainJoueur > 21) {
+            return -1;
+        } else {
+            return totalMainJoueur;
+        }
+    }
+//Gère le déroulement d'une partie (un tour de jeu)
+    public static int playTurn(boolean[] playerIsActive, double[] money, double[] bet, int[][] playerHand, int[] dealerHand,int[] playerScore, int[] deck) {
         return 2;
     }
 
-    public static int playerPlayTurn(int i, double pMoney, double pBet, int[] pHand, int[] deck) {
-        return 2;
-    }
 
 }
