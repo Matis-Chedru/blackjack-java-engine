@@ -243,7 +243,16 @@ public class Blackjack {
 
     // Calcule le nouveau solde (pas encore fait).
     public static double playerNewMoney(double pMoney, double pBet, int pScore, int dealerScore) {
-        return 0.0;
+        if (pScore == dealerScore) {
+            pMoney = pMoney + pBet;
+        }
+        else if (pScore == 22 && dealerScore != 22) {
+            pMoney = pMoney + pBet * 3;
+        }
+        else if (pScore > dealerScore) {
+            pMoney = pMoney + pBet * 2.5;
+        }
+        return pMoney;
     }
 
     // Fait jouer le croupier (règle des 17).
