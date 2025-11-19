@@ -10,7 +10,8 @@ public class Blackjack {
     public static Random random = new Random();
 
     public static void main(String[] args) {
-        // Point d'entrée : on demande juste le nombre de joueurs et de paquets puis on lance.
+        // Point d'entrée : on demande juste le nombre de joueurs et de paquets puis on
+        // lance.
         int nbJoueurs = askNbJoueurs();
         int nbPaquets = askNbPaquets();
         playGame(nbJoueurs, nbPaquets);
@@ -124,7 +125,6 @@ public class Blackjack {
         // (A FAIRE - Etape 5)
         // ... appeler displayPlayerResult et playerNewMoney ici ...
 
-
         // On continue de jouer tant qu'il reste des joueurs
         return playersRemain(active);
     }
@@ -165,7 +165,8 @@ public class Blackjack {
     // Regarde s'il reste des joueurs actifs.
     public static boolean playersRemain(boolean[] playerIsActive) {
         for (boolean b : playerIsActive) {
-            if (b) return true;
+            if (b)
+                return true;
         }
         return false;
     }
@@ -213,24 +214,29 @@ public class Blackjack {
     }
 
     // Affiche la situation initiale des joueurs et du croupier.
-    public static void displayGameInit(boolean[] playerIsActive, double[] playerMoney, double[] playerBet, int[][] playerHand, int dealerVisibleCard) {
+    public static void displayGameInit(boolean[] playerIsActive, double[] playerMoney, double[] playerBet,
+            int[][] playerHand, int dealerVisibleCard) {
         for (int i = 0; i < playerIsActive.length; i++) {
             if (playerIsActive[i]) {
-                output.println("Joueur " + (i + 1) + " : solde = " + playerMoney[i] + " € / mise = " + playerBet[i] + " € / cartes : " + cardName(playerHand[i][1]) + " et " + cardName(playerHand[i][2]));
+                output.println("Joueur " + (i + 1) + " : solde = " + playerMoney[i] + " € / mise = " + playerBet[i]
+                        + " € / cartes : " + cardName(playerHand[i][1]) + " et " + cardName(playerHand[i][2]));
             }
         }
         output.println("Le croupier a les cartes " + cardName(dealerVisibleCard) + " et ? .");
     }
 
-    // Distribution standard : une carte chaque joueur, une au croupier, puis on recommence.
+    // Distribution standard : une carte chaque joueur, une au croupier, puis on
+    // recommence.
     public static void dealInitialCards(boolean[] playerIsActive, int[][] playerHand, int[] dealerHand, int[] deck) {
         for (int i = 0; i < playerIsActive.length; i++) {
-            if (playerIsActive[i]) drawCard(deck, playerHand[i]);
+            if (playerIsActive[i])
+                drawCard(deck, playerHand[i]);
         }
         drawCard(deck, dealerHand);
 
         for (int i = 0; i < playerIsActive.length; i++) {
-            if (playerIsActive[i]) drawCard(deck, playerHand[i]);
+            if (playerIsActive[i])
+                drawCard(deck, playerHand[i]);
         }
         drawCard(deck, dealerHand);
     }
@@ -241,15 +247,13 @@ public class Blackjack {
         return names[carte - 1];
     }
 
-    // Calcule le nouveau solde (pas encore fait).
+    // Calcule le nouveau solde.
     public static double playerNewMoney(double pMoney, double pBet, int pScore, int dealerScore) {
         if (pScore == dealerScore) {
             pMoney = pMoney + pBet;
-        }
-        else if (pScore == 22 && dealerScore != 22) {
+        } else if (pScore == 22 && dealerScore != 22) {
             pMoney = pMoney + pBet * 3;
-        }
-        else if (pScore > dealerScore) {
+        } else if (pScore > dealerScore) {
             pMoney = pMoney + pBet * 2.5;
         }
         return pMoney;
@@ -277,7 +281,7 @@ public class Blackjack {
 
     // Fait jouer un joueur (code du prof).
     public static int playerPlayTurn(int i, double pMoney, double pBet, int[] pHand, int[] deck) {
-        announcePlayerTurn(i+1);
+        announcePlayerTurn(i + 1);
         displayPlayerGameState(pMoney, pBet, pHand);
         int minScore = minScore(pHand);
         int bestScore = bestScore(pHand);
@@ -296,7 +300,8 @@ public class Blackjack {
     }
 
     // "Chef" du tour de jeu (fait jouer tout le monde).
-    public static int playTurn(boolean[] playerIsActive, double[] money, double[] bet, int[][] playerHand, int[] dealerHand,int[] playerScore, int[] deck) {
+    public static int playTurn(boolean[] playerIsActive, double[] money, double[] bet, int[][] playerHand,
+            int[] dealerHand, int[] playerScore, int[] deck) {
         output.println("Faites vos jeux !");
         output.println();
 
@@ -359,9 +364,12 @@ public class Blackjack {
         int score = 0;
         for (int i = 1; i <= pHand[0]; i++) {
             int carte = pHand[i];
-            if (carte == 1) score += 1;
-            else if (carte >= 10) score += 10;
-            else score += carte;
+            if (carte == 1)
+                score += 1;
+            else if (carte >= 10)
+                score += 10;
+            else
+                score += carte;
         }
         return score;
     }
@@ -370,16 +378,18 @@ public class Blackjack {
     public static int bestScore(int[] pHand) {
         int min = minScore(pHand);
         boolean aAs = hasAnAce(pHand);
-        if (aAs && min + 10 <= 21) return min + 10;
+        if (aAs && min + 10 <= 21)
+            return min + 10;
         return min;
     }
 
     // Vérifie s'il y a un As.
     public static boolean hasAnAce(int[] pHand) {
         for (int i = 1; i <= pHand[0]; i++) {
-            if (pHand[i] == 1) return true;
+            if (pHand[i] == 1)
+                return true;
         }
-        return false ;
+        return false;
     }
 
     // Affiche "Tu as un Black Jack."
@@ -391,21 +401,26 @@ public class Blackjack {
     public static void displayNewCardAndPoints(int newCard, int minScore, int bestScore, boolean isPlayer) {
         // Si on vient de tirer (newCard != 0)
         if (newCard != 0) {
-            if (isPlayer) output.print("Tu as tiré un " + cardName(newCard) + ". ");
-            else output.print("Le croupier a tiré un " + cardName(newCard) + ". ");
+            if (isPlayer)
+                output.print("Tu as tiré un " + cardName(newCard) + ". ");
+            else
+                output.print("Le croupier a tiré un " + cardName(newCard) + ". ");
         }
 
         // Affiche le score
         if (isPlayer) {
-            if (minScore != bestScore) output.println("Tu as " + minScore + " ou " + bestScore + " points.");
-            else output.println("Tu as " + bestScore + " points.");
+            if (minScore != bestScore)
+                output.println("Tu as " + minScore + " ou " + bestScore + " points.");
+            else
+                output.println("Tu as " + bestScore + " points.");
         } else {
             output.println("Il a " + bestScore + " points.");
         }
     }
 
     // Gère la phase "oui/non" du joueur, ou le tirage auto du croupier.
-    public static int playDrawingPhase(int[] hand, int minScore, boolean hasAnAce, int bestScore, boolean isPlayer, int[] deck) {
+    public static int playDrawingPhase(int[] hand, int minScore, boolean hasAnAce, int bestScore, boolean isPlayer,
+            int[] deck) {
 
         if (isPlayer) {
             // Tour du joueur
@@ -450,7 +465,39 @@ public class Blackjack {
         }
     }
 
-    // Affiche le résultat final du joueur (pas encore fait).
-    public static void displayPlayerResult(int i, double pMoney, double pBet, int[] pHand, int pScore, int dealerScore, double pNewMoney) {
+    // Affiche le résultat final du joueur.
+    public static void displayPlayerResult(int i, double pMoney, double pBet, int[] pHand, int pScore, int dealerScore,
+            double pNewMoney) {
+        output.println("--> Résultats de la partie <--");
+        if (dealerScore == 22) {
+            output.println("Le croupier a un Black Jack.");
+        } else {
+            output.println("Le croupier a " + dealerScore + " points.");
+        }
+        output.println(" ");
+        output.println("Résultat du joueur " + i);
+        output.print("solde = " + pMoney + " € / mise = " + pBet + " € / cartes : ");
+        output.print(cardName(pHand[1]));
+        for (int j = 2; j < pHand[0]; j++) {
+            output.print(" et " + cardName(pHand[j]));
+        }
+        output.println(" ");
+        if (pScore == 22) {
+            output.println("Tu as un Black Jack.");
+        } else {
+            output.println("Tu as " + pScore + " points.");
+        }
+        if (pScore == dealerScore) {
+            output.println("Tu es à égalité avec le croupier, tu récupères ta mise, soit " + pBet + " €.");
+        } else if (pScore == 22 && pScore < dealerScore) {
+            output.println("Tu gagnes contre le croupier avec un Black Jack, tu récupères 3.0 fois ta mise, soit "
+                    + (pBet * 3) + " €.");
+        } else if (pScore > dealerScore) {
+            output.println("Tu gagnes contre le croupier, tu récupères 2.5 fois ta mise, soit " + (pBet * 2.5) + " €.");
+        } else {
+            output.println("Tu perds contre le croupier, tu ne récupères rien.");
+        }
+        playerNewMoney(pMoney, pBet, pScore, dealerScore);
+        output.println("Ton solde est de " + pMoney + " €.");
     }
 }
