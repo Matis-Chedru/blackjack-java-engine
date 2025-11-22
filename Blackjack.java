@@ -147,7 +147,7 @@ public class Blackjack {
                 double pNewMoney = playerNewMoney(pMoneyInitial, pBet, pScore, dealerScore);
                 money[i] = pNewMoney; // Mise à jour du vrai solde
 
-                // On affiche le résultat (C'est ici qu'on l'appelle !)
+                // On affiche le résultat
                 displayPlayerResult(i, pMoneyInitial, pBet, playerHands[i], pScore, dealerScore, pNewMoney);
             }
         }
@@ -303,9 +303,10 @@ public class Blackjack {
         announceDealerTurn();
         displayDealerGameState(dealerHand);
 
-        int minScore = minScore(dealerHand);
-        int bestScore = bestScore(dealerHand);
-        boolean hasAnAce = hasAnAce(dealerHand);
+        // On utilise les fonctions "initiales" ici, comme suggéré par le prof
+        int minScore = initialMinScore(dealerHand);
+        int bestScore = initialBestScore(dealerHand);
+        boolean hasAnAce = initialHasAnAce(dealerHand);
 
         // Check Blackjack
         if (bestScore == 21 && dealerHand[0] == 2) {
@@ -320,9 +321,11 @@ public class Blackjack {
     public static int playerPlayTurn(int i, double pMoney, double pBet, int[] pHand, int[] deck) {
         announcePlayerTurn(i+1);
         displayPlayerGameState(pMoney, pBet, pHand);
-        int minScore = minScore(pHand);
-        int bestScore = bestScore(pHand);
-        boolean hasAnAce = hasAnAce(pHand);
+
+        // On utilise les fonctions "initiales" au début du tour
+        int minScore = initialMinScore(pHand);
+        int bestScore = initialBestScore(pHand);
+        boolean hasAnAce = initialHasAnAce(pHand);
 
         if (bestScore == 21 && pHand[0] == 2) {
             displayBlackJack();
@@ -385,7 +388,7 @@ public class Blackjack {
         output.println();
     }
 
-    public static int minScore(int[] pHand) {
+    public static int initialMinScore(int[] pHand) {
         int score = 0;
         for (int i = 1; i <= pHand[0]; i++) {
             int carte = pHand[i];
@@ -396,18 +399,38 @@ public class Blackjack {
         return score;
     }
 
-    public static int bestScore(int[] pHand) {
-        int min = minScore(pHand);
-        boolean aAs = hasAnAce(pHand);
+    public static int initialBestScore(int[] pHand) {
+        int min = initialMinScore(pHand);
+        boolean aAs = initialHasAnAce(pHand);
         if (aAs && min + 10 <= 21) return min + 10;
         return min;
     }
 
-    public static boolean hasAnAce(int[] pHand) {
+    public static boolean initialHasAnAce(int[] pHand) {
         for (int i = 1; i <= pHand[0]; i++) {
             if (pHand[i] == 1) return true;
         }
         return false ;
+    }
+
+    // Met à jour le minScore en ajoutant juste la nouvelle carte
+    public static int updateMinScore(int minScore, int newCard) {
+        if (newCard == 1) return minScore + 1;
+        if (newCard >= 10) return minScore + 10;
+        return minScore + newCard;
+    }
+
+    // Met à jour la présence d'un As
+    public static boolean updateHasAnAce(boolean hasAnAce, int newCard) {
+        return hasAnAce || (newCard == 1);
+    }
+
+    // Surcharge de bestScore qui prend minScore et hasAnAce en paramètres
+    public static int bestScore(int minScore, boolean hasAnAce) {
+        if (hasAnAce && minScore + 10 <= 21) {
+            return minScore + 10;
+        }
+        return minScore;
     }
 
     public static void displayBlackJack() {
@@ -438,8 +461,12 @@ public class Blackjack {
 
                 if (reponse.equals("oui")) {
                     int newCard = drawCard(deck, hand);
-                    minScore = minScore(hand);
-                    bestScore = bestScore(hand);
+
+                    // OPTIMISATION : on utilise update... au lieu de reparcourir la main
+                    minScore = updateMinScore(minScore, newCard);
+                    hasAnAce = updateHasAnAce(hasAnAce, newCard);
+                    bestScore = bestScore(minScore, hasAnAce); // Appel de la version surchargée
+
                     displayNewCardAndPoints(newCard, minScore, bestScore, true);
 
                     if (minScore > 21) {
@@ -457,8 +484,12 @@ public class Blackjack {
 
             while (currentBestScore < 17) {
                 int newCard = drawCard(deck, hand);
-                minScore = minScore(hand);
-                currentBestScore = bestScore(hand);
+
+                // OPTIMISATION : idem pour le croupier
+                minScore = updateMinScore(minScore, newCard);
+                hasAnAce = updateHasAnAce(hasAnAce, newCard);
+                currentBestScore = bestScore(minScore, hasAnAce); // Appel surchargé
+
                 displayNewCardAndPoints(newCard, minScore, currentBestScore, false);
             }
 
@@ -503,7 +534,7 @@ public class Blackjack {
         } else if (pScore == dealerScore) { // Égalité (Utilisation du score pour la précision)
             output.println("Tu es à égalité avec le croupier, tu récupères ta mise, soit " + pBet + " €");
         } else { // Perte
-                output.println("Tu perds contre le croupier, tu ne récupères rien.");
+            output.println("Tu perds contre le croupier, tu ne récupères rien.");
         }
 
         output.println("Ton solde est de " + pNewMoney + " €");
