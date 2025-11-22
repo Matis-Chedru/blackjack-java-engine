@@ -469,6 +469,7 @@ public class Blackjack {
     public static void displayPlayerResult(int i, double pMoney, double pBet, int[] pHand, int pScore, int dealerScore,
             double pNewMoney) {
         output.println("--> Résultats de la partie <--");
+        output.println(" ");
         if (dealerScore == 22) {
             output.println("Le croupier a un Black Jack.");
         } else {
@@ -478,10 +479,10 @@ public class Blackjack {
         output.println("Résultat du joueur " + i);
         output.print("solde = " + pMoney + " € / mise = " + pBet + " € / cartes : ");
         output.print(cardName(pHand[1]));
-        for (int j = 2; j < pHand[0]; j++) {
-            output.print(" et " + cardName(pHand[j]));
+        for (int j = 2; j < pHand[0] - 1; j++) {
+            output.print(" , " + cardName(pHand[j]));
         }
-        output.println(" ");
+        output.println(" et " + cardName(pHand[pHand[0]]));
         if (pScore == 22) {
             output.println("Tu as un Black Jack.");
         } else {
