@@ -425,7 +425,6 @@ public class Blackjack {
         return hasAnAce || (newCard == 1);
     }
 
-    // Surcharge de bestScore qui prend minScore et hasAnAce en paramètres
     public static int bestScore(int minScore, boolean hasAnAce) {
         if (hasAnAce && minScore + 10 <= 21) {
             return minScore + 10;
@@ -454,7 +453,6 @@ public class Blackjack {
     public static int playDrawingPhase(int[] hand, int minScore, boolean hasAnAce, int bestScore, boolean isPlayer, int[] deck) {
 
         if (isPlayer) {
-            // Tour du joueur
             while (true) {
                 output.print("Veux-tu tirer une carte [oui/non] ? ");
                 String reponse = input.next();
@@ -462,10 +460,9 @@ public class Blackjack {
                 if (reponse.equals("oui")) {
                     int newCard = drawCard(deck, hand);
 
-                    // OPTIMISATION : on utilise update... au lieu de reparcourir la main
                     minScore = updateMinScore(minScore, newCard);
                     hasAnAce = updateHasAnAce(hasAnAce, newCard);
-                    bestScore = bestScore(minScore, hasAnAce); // Appel de la version surchargée
+                    bestScore = bestScore(minScore, hasAnAce);
 
                     displayNewCardAndPoints(newCard, minScore, bestScore, true);
 
@@ -485,10 +482,9 @@ public class Blackjack {
             while (currentBestScore < 17) {
                 int newCard = drawCard(deck, hand);
 
-                // OPTIMISATION : idem pour le croupier
                 minScore = updateMinScore(minScore, newCard);
                 hasAnAce = updateHasAnAce(hasAnAce, newCard);
-                currentBestScore = bestScore(minScore, hasAnAce); // Appel surchargé
+                currentBestScore = bestScore(minScore, hasAnAce);
 
                 displayNewCardAndPoints(newCard, minScore, currentBestScore, false);
             }
@@ -524,12 +520,11 @@ public class Blackjack {
         }
 
         // Affiche le résultat (gain/perte/égalité)
-        if (pNewMoney > (pMoney + pBet)) { // Gain
+        if (pNewMoney > (pMoney + pBet)) {
             if (pScore == 22) {
                  output.println("Tu gagnes contre le croupier avec un Black Jack, tu récupères 3.0 fois ta mise, soit " + (pBet * 3.0) + " €");
             } else {
-                // Attention : Trace 2 demande "Euros", Trace 6 demande "€". On met € pour le grep.
-                output.println("Tu gagnes contre le croupier, tu récupères 2.5 fois ta mise, soit " + (pBet * 2.5) + " Euros");
+                output.println("Tu gagnes contre le croupier, tu récupères 2.5 fois ta mise, soit " + (pBet * 2.5) + " €");
             }
         } else if (pScore == dealerScore) { // Égalité (Utilisation du score pour la précision)
             output.println("Tu es à égalité avec le croupier, tu récupères ta mise, soit " + pBet + " €");
