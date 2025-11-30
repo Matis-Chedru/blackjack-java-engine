@@ -1,6 +1,3 @@
-// Code réécrit pour sentir un style plus humain (BUT1)
-// Commentaires simplifiés et nettoyés
-
 import java.io.PrintStream;
 import java.util.Locale;
 import java.util.Random;
@@ -114,8 +111,8 @@ public class ExtendedBlackjack {
         // Mains des joueurs + croupier (avec case 0 = nombre de cartes).
         int[][] playerHands = new int[active.length][12];
         int[] dealerHand = new int[12];
-        //!!!!!!!!!!!!!!!!!!!!!!!!!!!! à enlever plus tard !!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        boolean[] insurance = new boolean[13];
+
+        boolean[] insurance = new boolean[active.length];
         dealInitialCards(active, playerHands, dealerHand, deck);
 
         displayGameInit(active, money, bets, playerHands, dealerHand[1]);
@@ -278,13 +275,9 @@ public class ExtendedBlackjack {
                 return pMoney + (pBet * 3.0); // Gain 3x
             }
         }
-
-        // Cas Perdu (Bust)
         if (pScore == -1) {
             return pMoney; // Mise perdue
         }
-
-        // Cas Croupier Bust
         if (dealerScore == 0) {
             return pMoney + (pBet * 2.5); // Gain 2.5x
         }
@@ -303,13 +296,9 @@ public class ExtendedBlackjack {
     public static int dealerPlayTurn(int[] dealerHand, int[] deck) {
         announceDealerTurn();
         displayDealerGameState(dealerHand);
-
-        // On utilise les fonctions "initiales" ici, comme suggéré par le prof
         int minScore = initialMinScore(dealerHand);
         int bestScore = initialBestScore(dealerHand);
         boolean hasAnAce = initialHasAnAce(dealerHand);
-
-        // Check Blackjack
         if (bestScore == 21 && dealerHand[0] == 2) {
             return 22;
         } else {
@@ -319,21 +308,65 @@ public class ExtendedBlackjack {
     }
 
     // Gère le tour de jeu du joueur i+1
-    public static int playerPlayTurn(int i, double pMoney, double pBet, int[] pHand, int[] deck, boolean[] insurance, boolean dealerHasAnAce) {
+    public static int playerPlayTurn(int i, double[] money, double[] bet, int[] pHand, int[] deck, boolean[] insurance, boolean dealerHasAnAce) {
+        double pMoney = money[i];
+        double pBet = bet[i];
+
         announcePlayerTurn(i+1);
         displayPlayerGameState(pMoney, pBet, pHand, false);
 
-        // On utilise les fonctions "initiales" au début du tour
-        int minScore = initialMinScore(pHand);
-        int bestScore = initialBestScore(pHand);
-        boolean hasAnAce = initialHasAnAce(pHand);
+        int minScore = 0;
+        boolean hasAnAce = false;
+        for(int k=1; k<=pHand[0]; k++) {
+            minScore = updateMinScore(minScore, pHand[k]);
+            hasAnAce = updateHasAnAce(hasAnAce, pHand[k]);
+        }
+        int bestScore = bestScore(minScore, hasAnAce);
 
         if (bestScore == 21 && pHand[0] == 2) {
             displayBlackJack();
-            return 22; // Blackjack
+            return 22;
         } else {
-            displayNewCardAndPoints(0, minScore, bestScore, true, false);
-            return playDrawingPhase(pHand, minScore, hasAnAce, bestScore, true, deck, false);
+            boolean doubleBet = false;
+
+            // 1. Double Mise
+            if (pMoney >= pBet) {
+                doubleBet = chooseDoubleBet(i, money, bet, pHand);
+                if (doubleBet) {
+                    money[i] -= bet[i];
+                    pMoney = money[i];
+                    bet[i] *= 2;
+                    pBet = bet[i];
+                    displayPlayerGameState(pMoney, pBet, pHand, false);
+                }
+            } else {
+                output.println("Tu n'as plus assez d'argent pour doubler ta mise.");
+            }
+
+            // 2. Assurance
+            // Seulement si le croupier a un As ET qu'on n'a pas doublé
+            if (dealerHasAnAce) {
+                boolean wantsInsurance = chooseInsurance(i, money, bet[i], pHand);
+                if (wantsInsurance) {
+                    insurance[i] = true;
+                    double insuranceCost = bet[i] / 4.0;
+                    money[i] -= insuranceCost;
+                    pMoney = money[i];
+                    displayPlayerGameState(pMoney, pBet, pHand, true);
+                }
+            }
+
+            // 3. Abandon
+            // Seulement si on n'a pas doublé
+            if (!doubleBet) {
+                boolean surrender = chooseSurrender(bet[i]);
+                if (surrender) {
+                    money[i] += bet[i] / 2.0;
+                    return 0;
+                }
+            }
+            displayNewCardAndPoints(0, minScore, bestScore, true, doubleBet);
+            return playDrawingPhase(pHand, minScore, hasAnAce, bestScore, true, deck, doubleBet);
         }
     }
 
@@ -341,17 +374,17 @@ public class ExtendedBlackjack {
     public static int playTurn(boolean[] playerIsActive, double[] money, double[] bet, int[][] playerHand, int[] dealerHand,int[] playerScore, int[] deck, boolean[] insurance){
         output.println("Faites vos jeux !");
         output.println();
+        boolean dealerHasAnAce = (dealerHand[1] == 1);
 
         // 1. Tour des joueurs
         for (int i = 0; i < playerIsActive.length; i++) {
             if (playerIsActive[i]) {
-                playerScore[i] = playerPlayTurn(i, money[i], bet[i], playerHand[i], deck, insurance, false);
+                playerScore[i] = playerPlayTurn(i, money, bet, playerHand[i], deck, insurance, dealerHasAnAce);
             }
         }
 
         // 2. Tour du croupier
         int dealerScore = dealerPlayTurn(dealerHand, deck);
-
         return dealerScore;
     }
 
@@ -376,8 +409,12 @@ public class ExtendedBlackjack {
         output.println();
     }
 
-    public static void displayPlayerGameState(double pMoney, double pBet, int[] pHand, boolean pInsurance) {
-        output.print("solde = " + pMoney + " € / mise = " + pBet + " € / cartes : ");
+    public static void displayPlayerGameState(double pMoney, double pBet, int[] pHand, boolean pInsur) {
+        output.print("solde = " + pMoney + " € / mise = " + pBet + " €");
+        if (pInsur) {
+            output.print(" / assurance = " + (pBet / 4.0) + " €");
+        }
+        output.print(" / cartes : ");
         for (int i = 1; i <= pHand[0]; i++) {
             output.print(cardName(pHand[i]));
             if (i == 1 && pHand[0] >= 2) {
@@ -544,14 +581,26 @@ public class ExtendedBlackjack {
     }
 
     public static boolean chooseDoubleBet(int i, double[] money, double[] bet, int[] pHand) {
-        return false;
+        if (money[i] < bet[i]) {
+            output.println("Tu n'as plus assez d'argent pour doubler ta mise.");
+            return false;
+        }
+        output.print("Veux-tu doubler ta mise (et tirer une unique carte) [oui/non] ? ");
+        String rep = input.next();
+        return rep.equals("oui");
     }
 
     public static boolean chooseInsurance(int i, double[] money, double pBet, int[] pHand) {
-        return false;
+        double cost = pBet / 4.0;
+        output.print("Veux-tu t'assurer pour le quart de ta mise, soit " + cost + " € contre un Black Jack du croupier [oui/non] ? ");
+        String rep = input.next();
+        return rep.equals("oui");
     }
 
     public static boolean chooseSurrender(double pBet) {
-        return false;
+        double back = pBet / 2.0;
+        output.print("Veux-tu abandonner ce tour et récupérer la moitié de ta mise, soit " + back + " € [oui/non] ? ");
+        String rep = input.next();
+        return rep.equals("oui");
     }
 }
