@@ -142,11 +142,11 @@ public class ExtendedBlackjack {
                 int pScore = playerScores[i];
 
                 // On calcule le nouveau solde
-                double pNewMoney = playerNewMoney(pMoneyInitial, pBet, pScore, dealerScore, false);
+                double pNewMoney = playerNewMoney(pMoneyInitial, pBet, pScore, dealerScore, insurance[i]);
                 money[i] = pNewMoney; // Mise à jour du vrai solde
 
                 // On affiche le résultat
-                displayPlayerResult(i, pMoneyInitial, pBet, playerHands[i], pScore, dealerScore, pNewMoney, false);
+                displayPlayerResult(i, pMoneyInitial, pBet, playerHands[i], pScore, dealerScore, pNewMoney, insurance[i]);
             }
         }
 
@@ -287,6 +287,8 @@ public class ExtendedBlackjack {
             return pMoney + (pBet * 2.5); // Gain 2.5x
         } else if (pScore == dealerScore) {
             return pMoney + pBet; // Égalité
+        } else if (pScore < dealerScore && dealerScore == 22 && pInsurance == true) {
+            return pMoney + (pBet / 2.0); //en cas d'assurance + black Jack du croupier
         } else {
             return pMoney; // Perdu
         }
@@ -313,7 +315,7 @@ public class ExtendedBlackjack {
         double pBet = bet[i];
 
         announcePlayerTurn(i+1);
-        displayPlayerGameState(pMoney, pBet, pHand, false);
+        displayPlayerGameState(pMoney, pBet, pHand, insurance[i]);
 
         int minScore = 0;
         boolean hasAnAce = false;
@@ -337,7 +339,7 @@ public class ExtendedBlackjack {
                     pMoney = money[i];
                     bet[i] *= 2;
                     pBet = bet[i];
-                    displayPlayerGameState(pMoney, pBet, pHand, false);
+                    displayPlayerGameState(pMoney, pBet, pHand, insurance[i]);
                 }
             } else {
                 output.println("Tu n'as plus assez d'argent pour doubler ta mise.");
@@ -352,7 +354,7 @@ public class ExtendedBlackjack {
                     double insuranceCost = bet[i] / 4.0;
                     money[i] -= insuranceCost;
                     pMoney = money[i];
-                    displayPlayerGameState(pMoney, pBet, pHand, true);
+                    displayPlayerGameState(pMoney, pBet, pHand, insurance[i]);
                 }
             }
 
@@ -540,9 +542,12 @@ public class ExtendedBlackjack {
     public static void displayPlayerResult(int i, double pMoney, double pBet, int[] pHand, int pScore, int dealerScore, double pNewMoney, boolean pInsurance) {
 
         output.println("Résultat du joueur " + (i + 1));
-
+        double assu = 0.0;
+        if (pInsurance == true) {
+            assu = pBet / 4.0;
+        }
         // Affiche les cartes
-        output.print("solde = " + pMoney + " € / mise = " + pBet + " € / cartes : " + cardName(pHand[1]));
+        output.print("solde = " + pMoney + " € / mise = " + pBet +  " € / assurance = "+ assu + " € / cartes : " + cardName(pHand[1]));
         for (int k = 2; k <= pHand[0]; k++) {
             output.print(", " + cardName(pHand[k]));
         }
@@ -570,6 +575,12 @@ public class ExtendedBlackjack {
             output.println("Tu es à égalité avec le croupier, tu récupères ta mise, soit " + pBet + " €");
         } else { // Perte
             output.println("Tu perds contre le croupier, tu ne récupères rien.");
+        }
+        if (pInsurance == true) {
+            output.println("Tu t'es assuré contre un Black Jack du croupier.");
+            if (dealerScore == 22) {
+                output.println("Le croupier a fait un Black Jack, tu récupères 2 fois ta prime d'assurance, soit "+assu*2+ " €");
+            }
         }
 
         output.println("Ton solde est de " + pNewMoney + " €");
