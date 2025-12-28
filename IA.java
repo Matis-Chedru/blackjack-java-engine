@@ -9,17 +9,24 @@ public class IA {
     // constructeur
     // Pre-requis : 1 <= aCardMinValue <= 10
     public IA(int aCardMinValue) {
-
+        dealerCardMinValue = aCardMinValue;
     }
 
     // methodes (toutes publiques pour les tests)
 
     /**
      * Pre-requis : m1 et m2 ont memes dimensions, et epsilon > 0
-     * Resultat : true ssi pour tout i,j, |m1[i][j] - m2[i][j]| <= epsilon
+     * Resultat : true si pour tout i,j, |m1[i][j] - m2[i][j]| <= epsilon
      */
     public static boolean checkSameProba(double[][] m1, double[][] m2, double epsilon) {
-
+        for (int i = 0; i < m1.length; i++) {
+            for (int j = 0; j < m1[0].length; j++) {
+                if (Math.abs(m1[i][j] - m2[i][j]) > epsilon) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /**
@@ -30,6 +37,7 @@ public class IA {
      */
     public static int simulation(int i) {
         // en attente des autres classes
+        return 1;
     }
 
     /**
@@ -56,7 +64,7 @@ public class IA {
      *   represente par y
      */
     public static double gain(int bestScore, int y) {
-
+        return 1.0;
     }
 
     /**
@@ -75,6 +83,7 @@ public class IA {
     public static int theBestScore(int minScore, int hasAnAce, int rank) {
         Card c = new Card(rank); // Suppose une classe Card existante
         // ...
+        return 1;
     }
 
     /**
@@ -100,21 +109,21 @@ public class IA {
      *  Resultat : true si le joueur choisit de tirer et false sinon
      */
     public boolean chooseToDraw(int minScore, boolean hasAnAce, int bestScore) {
-
+        return false;
     }
 
     /**
      * Resultat : true si le joueur choisit de doubler la mise et false sinon
      */
     public boolean chooseDoubleBet(int minScore, boolean hasAnAce, int bestScore) {
-
+        return false;
     }
 
     /**
      * Resultat : true si le joueur choisit d'abandonner et false sinon
      */
     public boolean chooseToSurrender(int minScore, boolean hasAnAce, int bestScore) {
-
+        return false;
     }
 
     /**
@@ -124,7 +133,7 @@ public class IA {
      *  (calcul d'esperance simple) ==>
      */
     public boolean chooseInsurance() {
-
+        return false;
     }
 
 } // end class IA
