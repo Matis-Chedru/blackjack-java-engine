@@ -1,6 +1,3 @@
-// Code réécrit pour sentir un style plus humain (BUT1)
-// Commentaires simplifiés et nettoyés
-
 import java.io.PrintStream;
 import java.util.Locale;
 import java.util.Random;
