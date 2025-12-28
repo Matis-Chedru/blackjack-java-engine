@@ -1,0 +1,142 @@
+public class IA {
+
+    // attributs
+    private int dealerCardMinValue; // de 0 a 9
+
+    private static double[][] gainExpectedIfStands = new double[22][10];
+    private static double[][][] gainExpectedIfDraws = new double[21][2][10];
+
+    // constructeur
+    // Pre-requis : 1 <= aCardMinValue <= 10
+    public IA(int aCardMinValue) {
+
+    }
+
+    // methodes (toutes publiques pour les tests)
+
+    /**
+     * Pre-requis : m1 et m2 ont memes dimensions, et epsilon > 0
+     * Resultat : true ssi pour tout i,j, |m1[i][j] - m2[i][j]| <= epsilon
+     */
+    public static boolean checkSameProba(double[][] m1, double[][] m2, double epsilon) {
+
+    }
+
+    /**
+     * Pre-requis : 0 <= i <= 9
+     * Resultat : un entier de 0 a 6 representant le score final du
+     *  roupi apres une simulation d'un tour de jeue
+     *   du croupier, la premiere carte tiree etant de valeur minimum i+1
+     */
+    public static int simulation(int i) {
+        // en attente des autres classes
+    }
+
+    /**
+     * Pre-requis : 0 <= i <= 9 et nbSimul > 0
+     * Resultat : un tableau contenant la ligne d'indice i de la matrice dealerScoreProba
+     *            obtenu par nbSimul simulations
+     */
+    public static double[] computeLineDealerSP(int i, int nbSimul) {
+
+    }
+
+    /**
+     * Pre-requis : nbSimul > 0
+     * Resultat : la matrice dealerScoreProba, obtenue par nbSimul simulations pour chaque ligne
+     */
+    public static double[][] computeDealerScoreProba(int nbSimul) {
+
+    }
+
+    /**
+     * Pre-requis : 0 <= bestScore <= 21 et 0 <= y < 7
+     * Resultat : le gain du joueur (-1, 0 ou 1.5) si son
+     *   score final est bestScore et celui du croupier est
+     *   represente par y
+     */
+    public static double gain(int bestScore, int y) {
+
+    }
+
+    /**
+     * Action : remplit la matrice IA.gainExpectedIfStands
+     */
+    public static void computeGainExpectedIfStands() {
+        double[][] dealerScoreProba = computeDealerScoreProba(...); // Ex: 100k simulations
+        // ...
+    }
+
+    /**
+     * Pre-requis : 1<=minScore<=20, 0<=hasAnAce<=1, 1<=rank<=13
+     * Resultat : le meilleur score obtenu en tirant la carte identifiee
+     * par ranksur le score  defini par minScore et hasAnAce
+     */
+    public static int theBestScore(int minScore, int hasAnAce, int rank) {
+        Card c = new Card(rank); // Suppose une classe Card existante
+        // ...
+    }
+
+    /**
+     * Action : remplit le tableau IA.gainExpectedIfDraws
+     * Cette methode appelle d'abord gainExpectedIfStands
+     * (pour les tests automatiques).
+     */
+    public static void computeGainExpectedIfDraws() {
+        computeGainExpectedIfStands();
+        // ...
+    }
+
+    /**
+     * Action : remplit les deux tableaux (a appeler au debut du jeu)
+     */
+    public static void computeIAarrays() {
+        computeGainExpectedIfDraws();
+    }
+
+    // --- Methodes de decision de l'IA ---
+
+    /**
+     *  Resultat : true si le joueur choisit de tirer et false sinon
+     */
+    public boolean chooseToDraw(int minScore, boolean hasAnAce, int bestScore) {
+
+    }
+
+    /**
+     * Resultat : true si le joueur choisit de doubler la mise et false sinon
+     */
+    public boolean chooseDoubleBet(int minScore, boolean hasAnAce, int bestScore) {
+
+    }
+
+    /**
+     * Resultat : true si le joueur choisit d'abandonner et false sinon
+     */
+    public boolean chooseToSurrender(int minScore, boolean hasAnAce, int bestScore) {
+
+    }
+
+    /**
+     * Pre-requis : la carte visible du croupier est un as
+     * Resultat : true si le joueur choisit de s'assurer et false sinon
+     * Mettre en commentaire ici la justification de votre resultat
+     *  (calcul d'esperance simple) ==>
+     */
+    public boolean chooseInsurance() {
+
+    }
+
+} // end class IA
+
+
+
+
+
+
+
+
+
+
+
+
