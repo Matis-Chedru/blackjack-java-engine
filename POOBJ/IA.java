@@ -1,10 +1,13 @@
 package POOBJ;
 import java.util.Random;
 
+import javax.smartcardio.Card;
+
 public class IA {
 
     // attributs
     private int dealerCardMinValue; // de 0 a 9
+    private static Random random = new Random();
 
     private static double[][] gainExpectedIfStands = new double[22][10];
     private static double[][][] gainExpectedIfDraws = new double[21][2][10];
@@ -33,27 +36,75 @@ public class IA {
     }
 
     /**
-     * Pre-requis : 0 <= i <= 9
-     * Resultat : un entier de 0 a 6 representant le score final du
-     *  roupi apres une simulation d'un tour de jeue
-     *   du croupier, la premiere carte tiree etant de valeur minimum i+1
-     */
-    public static int simulation(int i) {
-    return -1;
-    }
-
-    /**
      * Pre-requis : 0 <= i <= 9 et nbSimul > 0
      * Resultat : un tableau contenant la ligne d'indice i de la matrice dealerScoreProba
      *            obtenu par nbSimul simulations
      */
-    public static double[] computeLineDealerSP(int i, int nbSimul) {
-        double[][] dealerScoreProba = computeDealerScoreProba(nbSimul);
-        double[] LineDealerSP = new double[dealerScoreProba[i].length];
-        for (int j = 0; j < dealerScoreProba[i].length; j++) {
-            LineDealerSP[j] = dealerScoreProba[i][j];
+    public static int simulation(int i) {
+        int[] main = new int[20];
+        int nbCartes = 0;
+
+        int premiereCarte;
+        if (i == 0) {
+            premiereCarte = 1;
+        } else if (i <= 8) {
+            premiereCarte = i + 1;
+        } else {
+            premiereCarte = 10;
         }
-        return LineDealerSP;
+
+        main[nbCartes] = premiereCarte;
+        nbCartes++;
+
+        main[nbCartes] = random.nextInt(13) + 1;
+        nbCartes++;
+
+        int score = calculerBestScore(main, nbCartes);
+
+        while (score > 0 && score < 17) {
+            main[nbCartes] = random.nextInt(13) + 1;
+            nbCartes++;
+
+            score = calculerBestScore(main, nbCartes);
+        }
+
+        if (score == 0) return 0;
+        if (score == 22) return 6;
+
+        return score - 16;
+    }
+
+    private static int calculerBestScore(int[] main, int nbCartes) {
+        int minScore = 0;
+        boolean hasAnAce = false;
+
+        for (int k = 0; k < nbCartes; k++) {
+            int carte = main[k];
+
+            if (carte >= 10) {
+                minScore += 10;
+            } else {
+                minScore += carte;
+            }
+
+            if (carte == 1) {
+                hasAnAce = true;
+            }
+        }
+
+        if (nbCartes == 2 && hasAnAce && minScore == 11) {
+            return 22;
+        }
+
+        if (minScore > 21) {
+            return 0;
+        }
+
+        if (hasAnAce && minScore + 10 <= 21) {
+            return minScore + 10;
+        }
+
+        return minScore;
     }
 
     /**
@@ -62,6 +113,7 @@ public class IA {
      */
     public static double[][] computeDealerScoreProba(int nbSimul) {
         double[][] dealerScoreProba = new double[10][7];
+        return dealerScoreProba;
     }
 
     /**
