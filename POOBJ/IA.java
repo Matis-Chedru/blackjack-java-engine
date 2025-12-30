@@ -107,6 +107,15 @@ public class IA {
         return minScore;
     }
 
+    public static double[] computeLineDealerSP(int i, int nbSimul) {
+        double[][] dealerScoreProba = computeDealerScoreProba(nbSimul);
+        double[] LineDealerSP = new double[dealerScoreProba[i].length];
+        for (int j = 0; j < dealerScoreProba[i].length; j++) {
+            LineDealerSP[j] = dealerScoreProba[i][j];
+        }
+        return LineDealerSP;
+    }
+
     /**
      * Pre-requis : nbSimul > 0
      * Resultat : la matrice dealerScoreProba, obtenue par nbSimul simulations pour chaque ligne
