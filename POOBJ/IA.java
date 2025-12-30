@@ -1,3 +1,6 @@
+package POOBJ;
+import java.util.Random;
+
 public class IA {
 
     // attributs
