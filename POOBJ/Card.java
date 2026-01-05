@@ -18,7 +18,11 @@ public class Card {
      * @param rank Le rang de la carte (entier de 1 à 13).
      */
     public Card(int rank) {
-        this.rank = rank;
+        if (rank < 1 || rank > 13) {
+            this.rank = 1;
+        } else {
+            this.rank = rank;
+        }
     }
 
     public int getRank() {
@@ -28,9 +32,8 @@ public class Card {
     /**
      * @return Le nom de la carte sous forme de chaîne de caractères (ex: "as", "roi").
      */
-    public String toString(){
-        String name=stringRankNames[rank];
-        return name;
+    public String toString() {
+        return stringRankNames[this.rank];
     }
 
     /**
@@ -48,10 +51,7 @@ public class Card {
      * @return Vrai si la carte est un As, faux sinon.
      */
     public boolean isAnAce() {
-        if(this.rank==1){
-            return true;
-        }
-        return false;
+        return this.rank == 1;
     }  // end class Card
 }
 
