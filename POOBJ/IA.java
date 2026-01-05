@@ -3,6 +3,7 @@ import java.util.Random;
 
 import javax.smartcardio.Card;
 
+//test
 public class IA {
 
     // attributs
