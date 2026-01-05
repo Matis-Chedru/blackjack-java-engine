@@ -1,7 +1,6 @@
 package POOBJ;
-import java.util.Random;
 
-import javax.smartcardio.Card;
+import java.util.Random;
 
 public class IA {
 
@@ -9,20 +8,21 @@ public class IA {
     private int dealerCardMinValue; // de 0 a 9
     private static Random random = new Random();
 
+    private static double[][] dealerScoreProba = new double[10][7];
     private static double[][] gainExpectedIfStands = new double[22][10];
     private static double[][][] gainExpectedIfDraws = new double[21][2][10];
 
     // constructeur
     // Pre-requis : 1 <= aCardMinValue <= 10
     public IA(int aCardMinValue) {
-        this.dealerCardMinValue = aCardMinValue;
+        this.dealerCardMinValue = aCardMinValue - 1;
     }
 
     // methodes (toutes publiques pour les tests)
 
     /**
-     * Pre-requis : m1 et m2 ont memes dimensions, et epsilon > 0
-     * Resultat : true si pour tout i,j, |m1[i][j] - m2[i][j]| <= epsilon
+     * Pre-requis m1 et m2 ont memes dimensions, et epsilon > 0
+     * Resultat true ssi pour tout i,j, |m1[i][j] - m2[i][j]| <= epsilon
      */
     public static boolean checkSameProba(double[][] m1, double[][] m2, double epsilon) {
         for (int i = 0; i < m1.length; i++) {
@@ -36,171 +36,215 @@ public class IA {
     }
 
     /**
-     * Pre-requis : 0 <= i <= 9 et nbSimul > 0
-     * Resultat : un tableau contenant la ligne d'indice i de la matrice dealerScoreProba
-     *            obtenu par nbSimul simulations
+     * Pre-requis : 0 <= i <= 9
+     * Resultat un entier de 0 a 6 representant le score final du croupier apres
+     * une simulation d'un tour de jeu du croupier, la premiere carte tiree etant de valeur minimum i+1
      */
     public static int simulation(int i) {
-        int[] main = new int[12]; // 12 cartes max
-        int nbCartes = 0;
-        int scoreCroupier = 0;
+        int card1Value = i + 1;
+        int currentScore = card1Value;
+        boolean hasAce = (card1Value == 1);
+        int nbCartes = 1;
 
-        // Première carte du croupier (déjà connue)
-        main[nbCartes++] = i == 0 ? 1 : i + 1; // As = 1, 2-9 = 2-9, 10 = 10
+        int card2Rank = random.nextInt(13) + 1;
+        int card2Value = (card2Rank >= 10) ? 10 : card2Rank;
 
-        // Deuxième carte tirée aléatoirement
-        main[nbCartes++] = random.nextInt(13) + 1; // 1 (As) à 13 (Roi)
+        currentScore += card2Value;
+        if (card2Rank == 1) hasAce = true;
+        nbCartes++;
 
-        scoreCroupier = calculerBestScore(main, nbCartes);
-
-        // Le croupier tire tant que son score est inférieur à 17
-        while (scoreCroupier != 0 && scoreCroupier != 22 && scoreCroupier < 17) {
-            main[nbCartes++] = random.nextInt(13) + 1;
-            scoreCroupier = calculerBestScore(main, nbCartes);
+        int bestScore = currentScore;
+        if (hasAce && currentScore + 10 <= 21) {
+            bestScore += 10;
         }
-        return scoreCroupier;
-    }
 
-    private static int calculerBestScore(int[] main, int nbCartes) {
-        int minScore = 0;
-        boolean hasAnAce = false;
+        if (nbCartes == 2 && bestScore == 21) {
+            return 6;
+        }
 
-        for (int k = 0; k < nbCartes; k++) {
-            int carte = main[k];
+        while (bestScore < 17) {
+            int nextCardRank = random.nextInt(13) + 1;
+            int nextCardValue = (nextCardRank >= 10) ? 10 : nextCardRank;
 
-            if (carte >= 10) {
-                minScore += 10;
-            } else {
-                minScore += carte;
+            currentScore += nextCardValue;
+            if (nextCardRank == 1) hasAce = true;
+
+            bestScore = currentScore;
+            if (bestScore > 21) {
+                return 0;
             }
-
-            if (carte == 1) {
-                hasAnAce = true;
+            if (hasAce && currentScore + 10 <= 21) {
+                bestScore += 10;
             }
         }
 
-        if (nbCartes == 2 && hasAnAce && minScore == 11) {
-            return 22;
-        }
-
-        if (minScore > 21) {
-            return 0;
-        }
-
-        if (hasAnAce && minScore + 10 <= 21) {
-            return minScore + 10;
-        }
-
-        return minScore;
-    }
-
-    public static double[] computeLineDealerSP(int i, int nbSimul) {
-        double[][] dealerScoreProba = computeDealerScoreProba(nbSimul);
-        double[] LineDealerSP = new double[dealerScoreProba[i].length];
-        for (int j = 0; j < dealerScoreProba[i].length; j++) {
-            LineDealerSP[j] = dealerScoreProba[i][j];
-        }
-        return LineDealerSP;
+        return bestScore - 16;
     }
 
     /**
-     * Pre-requis : nbSimul > 0
-     * Resultat : la matrice dealerScoreProba, obtenue par nbSimul simulations pour chaque ligne
+     * Pre-requis 0 <= i <= 9 et nbSimul > 0
+     * Resultat un tableau contenant la ligne d'indice i de la matrice dealerScoreProba
+     * obtenu par nbSimul simulations
+     */
+    public static double[] computeLineDealerSP(int i, int nbSimul) {
+        double[] lineProbas = new double[7];
+
+        for (int k = 0; k < nbSimul; k++) {
+            int resultY = simulation(i);
+            lineProbas[resultY]++;
+        }
+
+        for (int k = 0; k < 7; k++) {
+            lineProbas[k] /= nbSimul;
+        }
+        return lineProbas;
+    }
+
+    /**
+     * Pre-requis nbSimul > 0
+     * Resultat la matrice dealerScoreProba, obtenue par nbSimul simulations pour chaque ligne
      */
     public static double[][] computeDealerScoreProba(int nbSimul) {
-        double[][] dealerScoreProba = new double[10][7];
+        for (int i = 0; i < 10; i++) {
+            dealerScoreProba[i] = computeLineDealerSP(i, nbSimul);
+        }
         return dealerScoreProba;
     }
 
     /**
-     * Pre-requis : 0 <= bestScore <= 21 et 0 <= y < 7
-     * Resultat : le gain du joueur (-1, 0 ou 1.5) si son
-     *   score final est bestScore et celui du croupier est
-     *   represente par y
+     * Pre-requis 0 <= bestScore <= 21 et 0 <= y < 7
+     * Resultat le gain du joueur (-1, 0 ou 1.5) si son score final est bestScore
+     * et celui du croupier est represente par y
      */
     public static double gain(int bestScore, int y) {
-        return 1.0;
+        if (bestScore == 0) return -1.0;
+        if (y == 0) return 1.5;
+        if (y == 6) return -1.0;
+
+        int dealerScore = 16 + y;
+
+        if (bestScore > dealerScore) return 1.5;
+        if (bestScore < dealerScore) return -1.0;
+        return 0.0;
     }
 
     /**
-     * Action : remplit la matrice IA.gainExpectedIfStands
+     * Action: remplit la matrice IA.gainExpectedIfStands
      */
     public static void computeGainExpectedIfStands() {
-        double[][] dealerScoreProba = computeDealerScoreProba(...); // Ex: 100k simulations
-        // ...
+        computeDealerScoreProba(100000);
+
+        for (int scoreJoueur = 0; scoreJoueur <= 21; scoreJoueur++) {
+            for (int carteCroupier = 0; carteCroupier < 10; carteCroupier++) {
+
+                double sommeEsperance = 0.0;
+
+                for (int y = 0; y < 7; y++) {
+                    double probaCeResultat = dealerScoreProba[carteCroupier][y];
+                    double gainCeResultat = gain(scoreJoueur, y);
+
+                    sommeEsperance += (probaCeResultat * gainCeResultat);
+                }
+
+                gainExpectedIfStands[scoreJoueur][carteCroupier] = sommeEsperance;
+            }
+        }
     }
 
     /**
-     * Pre-requis : 1<=minScore<=20, 0<=hasAnAce<=1, 1<=rank<=13
-     * Resultat : le meilleur score obtenu en tirant la carte identifiee
-     * par ranksur le score  defini par minScore et hasAnAce
+     * Pre-requis 1<=minScore<=20, 0<=hasAnAce<=1, 1<=rank<=13
+     * Resultat le meilleur score obtenu en tirant la carte identifiee par rank
+     * sur le score defini par minScore et hasAnAce
      */
     public static int theBestScore(int minScore, int hasAnAce, int rank) {
-        Card c = new Card(rank); // Suppose une classe Card existante
-        // ...
-        return 1;
+        int cardValue = (rank >= 10) ? 10 : rank;
+        int newMinScore = minScore + cardValue;
+
+        boolean newHasAnAce = (hasAnAce == 1) || (rank == 1);
+
+        if (newMinScore > 21) return 0;
+
+        if (newHasAnAce && newMinScore + 10 <= 21) {
+            return newMinScore + 10;
+        }
+        return newMinScore;
     }
 
     /**
-     * Action : remplit le tableau IA.gainExpectedIfDraws
-     * Cette methode appelle d'abord gainExpectedIfStands
-     * (pour les tests automatiques).
+     * Action: remplit le tableau IA.gainExpectedIfDraws
+     * Cette methode appelle d'abord gainExpectedIfStands (pour les tests automatiques).
      */
     public static void computeGainExpectedIfDraws() {
         computeGainExpectedIfStands();
-        // ...
+
+        for (int minScore = 1; minScore <= 20; minScore++) {
+            for (int ace = 0; ace <= 1; ace++) {
+                for (int dealerCard = 0; dealerCard < 10; dealerCard++) {
+
+                    double sommeEsperanceTirage = 0.0;
+
+                    for (int rank = 1; rank <= 13; rank++) {
+                        int nouveauBestScore = theBestScore(minScore, ace, rank);
+
+                        if (nouveauBestScore > 21) {
+                             sommeEsperanceTirage += gainExpectedIfStands[0][dealerCard];
+                        } else {
+                            sommeEsperanceTirage += gainExpectedIfStands[nouveauBestScore][dealerCard];
+                        }
+                    }
+
+                    gainExpectedIfDraws[minScore][ace][dealerCard] = sommeEsperanceTirage / 13.0;
+                }
+            }
+        }
     }
 
     /**
-     * Action : remplit les deux tableaux (a appeler au debut du jeu)
+     * Action: remplit les deux tableaux (a appeler au debut du jeu)
      */
     public static void computeIAarrays() {
         computeGainExpectedIfDraws();
     }
 
-    // --- Methodes de decision de l'IA ---
+    // Methodes de decision de l'IA
 
     /**
-     *  Resultat : true si le joueur choisit de tirer et false sinon
+     * Resultat: true si le joueur choisit de tirer et false sinon
      */
     public boolean chooseToDraw(int minScore, boolean hasAnAce, int bestScore) {
-        return false;
+        if (bestScore >= 21) return false;
+
+        int aceInt = hasAnAce ? 1 : 0;
+
+        double esperanceSiTire = gainExpectedIfDraws[minScore][aceInt][dealerCardMinValue];
+        double esperanceSiArrete = gainExpectedIfStands[bestScore][dealerCardMinValue];
+
+        return esperanceSiTire > esperanceSiArrete;
     }
 
     /**
-     * Resultat : true si le joueur choisit de doubler la mise et false sinon
+     * Resultat true si le joueur choisit de doubler la mise et false sinon
      */
     public boolean chooseDoubleBet(int minScore, boolean hasAnAce, int bestScore) {
         return false;
     }
 
     /**
-     * Resultat : true si le joueur choisit d'abandonner et false sinon
+     * Resultat true si le joueur choisit d'abandonner et false sinon
      */
     public boolean chooseToSurrender(int minScore, boolean hasAnAce, int bestScore) {
-        return false;
+        double esperanceSiArrete = gainExpectedIfStands[bestScore][dealerCardMinValue];
+        return esperanceSiArrete < -0.5;
     }
 
     /**
-     * Pre-requis : la carte visible du croupier est un as
-     * Resultat : true si le joueur choisit de s'assurer et false sinon
+     * Pre-requis la carte visible du croupier est un as
+     * Resultat true si le joueur choisit de s'assurer et false sinon
      * Mettre en commentaire ici la justification de votre resultat
-     *  (calcul d'esperance simple) ==>
+     * (calcul d'esperance simple) ==>
      */
     public boolean chooseInsurance() {
         return false;
     }
 
-} // end class IA
-
-
-
-
-
-
-
-
-
-
-
-
+}
