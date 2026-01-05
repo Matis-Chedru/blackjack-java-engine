@@ -41,37 +41,24 @@ public class IA {
      *            obtenu par nbSimul simulations
      */
     public static int simulation(int i) {
-        int[] main = new int[20];
+        int[] main = new int[12]; // 12 cartes max
         int nbCartes = 0;
+        int scoreCroupier = 0;
 
-        int premiereCarte;
-        if (i == 0) {
-            premiereCarte = 1;
-        } else if (i <= 8) {
-            premiereCarte = i + 1;
-        } else {
-            premiereCarte = 10;
+        // Première carte du croupier (déjà connue)
+        main[nbCartes++] = i == 0 ? 1 : i + 1; // As = 1, 2-9 = 2-9, 10 = 10
+
+        // Deuxième carte tirée aléatoirement
+        main[nbCartes++] = random.nextInt(13) + 1; // 1 (As) à 13 (Roi)
+
+        scoreCroupier = calculerBestScore(main, nbCartes);
+
+        // Le croupier tire tant que son score est inférieur à 17
+        while (scoreCroupier != 0 && scoreCroupier != 22 && scoreCroupier < 17) {
+            main[nbCartes++] = random.nextInt(13) + 1;
+            scoreCroupier = calculerBestScore(main, nbCartes);
         }
-
-        main[nbCartes] = premiereCarte;
-        nbCartes++;
-
-        main[nbCartes] = random.nextInt(13) + 1;
-        nbCartes++;
-
-        int score = calculerBestScore(main, nbCartes);
-
-        while (score > 0 && score < 17) {
-            main[nbCartes] = random.nextInt(13) + 1;
-            nbCartes++;
-
-            score = calculerBestScore(main, nbCartes);
-        }
-
-        if (score == 0) return 0;
-        if (score == 22) return 6;
-
-        return score - 16;
+        return scoreCroupier;
     }
 
     private static int calculerBestScore(int[] main, int nbCartes) {
