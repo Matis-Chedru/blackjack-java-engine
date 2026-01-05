@@ -3,10 +3,10 @@
  * Représente une carte à jouer unique définie par son rang.
  */
 public class Card {
-    
+
     // Le rang de la carte (1 pour As, 11 pour Valet, 12 pour Dame, 13 pour Roi)
     private final int rank;
-    
+
     // Noms littéraux des rangs pour l'affichage
     private static final String[] stringRankNames = {"zéro", "as", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "valet", "dame", "roi"};
 
@@ -15,14 +15,15 @@ public class Card {
      * @param rank Le rang de la carte (entier de 1 à 13).
      */
     public Card(int rank) {
-	throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
+        this.rank = rank;
     }
 
     /**
      * @return Le nom de la carte sous forme de chaîne de caractères (ex: "as", "roi").
      */
     public String toString(){
-	throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
+        String name=stringRankNames[rank];
+        return name;
     }
 
     /**
@@ -30,15 +31,20 @@ public class Card {
      * @return 1 pour un As, 10 pour les figures (V, D, R), ou la valeur du rang sinon.
      */
     public int minValue(){
-        throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
+        if (this.rank > 10) {
+            return 10;
+        }
+        return this.rank;
     }
 
     /**
      * @return Vrai si la carte est un As, faux sinon.
      */
     public boolean isAnAce() {
-        throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
-    }
-    
+        if(this.rank==1){
+            return true;
+        }
+        return false;
+
 } // end class Card
 
