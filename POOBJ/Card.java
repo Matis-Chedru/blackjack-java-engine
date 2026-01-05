@@ -45,6 +45,6 @@ public class Card {
             return true;
         }
         return false;
-
-} // end class Card
+    }  // end class Card
+}
 
