@@ -1,7 +1,7 @@
 
 /**
  * Représente le Croupier (la banque) du jeu.
- * Le Croupier suit des règles de jeu automatiques et rigides : 
+ * Le Croupier suit des règles de jeu automatiques et rigides :
  * il doit tirer des cartes tant qu'il n'a pas atteint un score de 17.
  */
 public class Dealer {
@@ -18,7 +18,10 @@ public class Dealer {
      * @param ui L'interface utilisateur pour les affichages.
      */
     public Dealer(Shoe shoe, UserInterface ui) {
-        throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire"); 
+        this.shoe = shoe;
+        this.ui = ui;
+        //this.hand=new Hand()
+        this.hasBlackjack=false;
     }
 
     /**
@@ -26,7 +29,8 @@ public class Dealer {
      * Vide la main, mélange le sabot et remet le flag Blackjack à faux.
      */
     public void reset() {
-	throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
+        this.hand.reset();
+        this.hasBlackjack = false;
     }
 
     /**
@@ -57,7 +61,7 @@ public class Dealer {
     public Card drawCard() {
         throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
     }
-    
+
     /**
      * Action : Ajoute physiquement une carte dans la main du Croupier.
      * @param card La carte à ajouter.
@@ -65,13 +69,13 @@ public class Dealer {
     public void takeCard(Card card) {
         throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
     }
-    
+
     /**
      * Action : Phase de pioche automatique du croupier.
      * La règle est stricte : tant que le score est inférieur à 17, le croupier tire.
      */
     public void playDrawingPhase(){
-	throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");        
+	throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
     }
 
     /**

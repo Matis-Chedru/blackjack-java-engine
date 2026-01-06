@@ -21,7 +21,7 @@ public class Shoe {
         if (n < 8 || n > 1) {
             this.cards = new CardSequence(n, false);
             this.numberOfDecks = n;
-    }
+        }
     }
 
     /**
