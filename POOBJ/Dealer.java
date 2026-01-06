@@ -37,21 +37,21 @@ public class Dealer {
      * @return Une représentation textuelle de la main et du score du croupier.
      */
     public String toString() {
-	throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
+        return "Pour le croupier, " + this.hand.toString();
     }
 
     /**
      * @return Vrai si le croupier possède un Blackjack, faux sinon.
      */
     public boolean hasBlackjack() {
-        throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
+        return this.hasBlackjack;
     }
 
     /**
      * @return Le meilleur score possible de la main du croupier (gestion de l'As).
      */
     public int bestScore() {
-        throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
+        return this.hand.bestScore();
     }
 
     /**
@@ -59,7 +59,7 @@ public class Dealer {
      * @return La carte piochée.
      */
     public Card drawCard() {
-        throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
+        return this.shoe.drawCard();
     }
 
     /**
@@ -67,7 +67,7 @@ public class Dealer {
      * @param card La carte à ajouter.
      */
     public void takeCard(Card card) {
-        throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
+        this.hand.addCard(card);
     }
 
     /**
@@ -75,7 +75,9 @@ public class Dealer {
      * La règle est stricte : tant que le score est inférieur à 17, le croupier tire.
      */
     public void playDrawingPhase(){
-	throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
+        while (this.hand.bestScore() < 17) {
+            this.takeCard(this.drawCard());
+        }
     }
 
     /**
