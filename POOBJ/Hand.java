@@ -1,4 +1,4 @@
-import java.util.ArrayList;
+package POOBJ;
 
 /**
  * Représente la main d'un joueur ou du croupier durant une partie.
