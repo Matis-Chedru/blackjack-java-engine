@@ -52,15 +52,27 @@ public class Hand {
      * @param c La carte tirée du sabot.
      */
     public void addCard(Card c) {
-        this.cards.addCard(c);
-        if (c.isAnAce() == true) {
-            this.minScore += 1;
-            this.bestScore += 11;
-            this.hasAnAce=true;
+        if (this.hasAnAce == false) {
+            this.cards.addCard(c);
+            if (c.isAnAce() == true) {
+                this.minScore += 1;
+                this.bestScore += 11;
+                this.hasAnAce = true;
+            } else {
+                this.minScore += c.minValue();
+                this.bestScore += c.minValue();
+            }
         }
         else {
-            this.minScore += c.minValue();
-            this.bestScore += c.minValue();
+            this.cards.addCard(c);
+            if (c.isAnAce() == true) {
+                this.minScore += 1;
+                this.bestScore += 1;
+                this.hasAnAce = true;
+            } else {
+                this.minScore += c.minValue();
+                this.bestScore += c.minValue();
+            }
         }
     }
 
