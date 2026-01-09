@@ -187,7 +187,7 @@ public class IA {
                         int nouveauBestScore = theBestScore(minScore, ace, rank);
 
                         if (nouveauBestScore > 21) {
-                             sommeEsperanceTirage += gainExpectedIfStands[0][dealerCard];
+                            sommeEsperanceTirage += gainExpectedIfStands[0][dealerCard];
                         } else {
                             sommeEsperanceTirage += gainExpectedIfStands[nouveauBestScore][dealerCard];
                         }

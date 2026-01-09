@@ -25,10 +25,6 @@ public class Card {
         }
     }
 
-    public int getRank() {
-        return this.rank;
-    }
-
     /**
      * @return Le nom de la carte sous forme de chaîne de caractères (ex: "as", "roi").
      */
