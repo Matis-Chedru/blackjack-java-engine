@@ -1,3 +1,4 @@
+package POOBJ;
 import java.util.Scanner;
 import java.util.Locale;
 import java.io.PrintStream;
@@ -38,20 +39,20 @@ public class UserInterface {
     public void displayMessage(String message) {
         if(this.displayRounds){
             this.output.println(message);
-        }       
+        }
     }
 
     //----------------------------------------------------------
     // Attente entrée
 
     /**
-     * Action : Marque une pause dans le programme en attendant que l'utilisateur 
+     * Action : Marque une pause dans le programme en attendant que l'utilisateur
      * appuie sur "Entrée". Utile pour suivre le déroulement du jeu de l'ordinateur.
      */
     public void askForGoingOn() {
         if(this.displayRounds){
-            this.input.nextLine();        
-        }   
+            this.input.nextLine();
+        }
     }
 
     //----------------------------------------------------------
@@ -69,7 +70,7 @@ public class UserInterface {
             answer = this.input.nextLine();
         }
         while(!answer.equalsIgnoreCase("oui") && !answer.equalsIgnoreCase("non"));
-        return answer.equalsIgnoreCase("oui"); 
+        return answer.equalsIgnoreCase("oui");
     }
 
     /**
@@ -77,7 +78,7 @@ public class UserInterface {
      * @param ansComputer La décision prise par l'IA.
      * @return La décision transmise en paramètre.
      */
-    public boolean answerBoolComputer(boolean ansComputer){ 
+    public boolean answerBoolComputer(boolean ansComputer){
         this.displayMessage(ansComputer ? "oui" : "non");
         this.askForGoingOn();
         return ansComputer;
@@ -93,7 +94,7 @@ public class UserInterface {
         if(isHuman){
             return this.readBoolean(question);
         }
-        else{               
+        else{
             this.displayMessage(question);
             return this.answerBoolComputer(ansComputer);
         }
@@ -103,19 +104,19 @@ public class UserInterface {
     // Questions spécifiques au jeu (Booléens)
 
     public boolean askForBeingHuman() {
-        return readBoolean("Es-tu un être humain"); 
+        return readBoolean("Es-tu un être humain");
     }
 
     public boolean askForDoubleBet(boolean isHuman, boolean ansComputer) {
-        return askForYesOrNo(isHuman, "\nVeux-tu doubler ta mise (et tirer une unique carte)", ansComputer); 
+        return askForYesOrNo(isHuman, "\nVeux-tu doubler ta mise (et tirer une unique carte)", ansComputer);
     }
 
     public boolean askForInsurance(boolean isHuman, double betInsur, boolean ansComputer) {
-        return askForYesOrNo(isHuman,"V\nVeux-tu t'assurer pour le quart de ta mise, soit " + betInsur + " € contre un Black Jack du croupier", ansComputer); 
+        return askForYesOrNo(isHuman,"V\nVeux-tu t'assurer pour le quart de ta mise, soit " + betInsur + " € contre un Black Jack du croupier", ansComputer);
     }
 
     public boolean askForSurrender(boolean isHuman, double bet, boolean ansComputer) {
-        return askForYesOrNo(isHuman, "\nVeux-tu abandonner ce tour et récupérer la moitié de ta mise, soit " + bet/2 + " € ?", ansComputer); 
+        return askForYesOrNo(isHuman, "\nVeux-tu abandonner ce tour et récupérer la moitié de ta mise, soit " + bet/2 + " € ?", ansComputer);
     }
 
     /**
@@ -123,7 +124,7 @@ public class UserInterface {
      * @return true si le joueur choisit Hit, false s'il choisit Stand.
      */
     public boolean askForHitOrStand(boolean isHuman, boolean ansComputer) {
-        return askForYesOrNo(isHuman, "\nVeux-tu tirer une carte", ansComputer); 
+        return askForYesOrNo(isHuman, "\nVeux-tu tirer une carte", ansComputer);
     }
 
     //---------------------------------------------------------
@@ -153,11 +154,11 @@ public class UserInterface {
     public int askForGeneralChoice() {
         return readIntBetween("Quel est ton choix", 1, 3);
     }
-    
+
     public int askForPlayersNumber() {
         return readIntBetween("Combien de joueurs participeront au jeu", 1, 6);
     }
-    
+
     public int askForDecksNumber() {
         return readIntBetween("Combien de jeux de 52 cartes", 1, 8);
     }
@@ -194,7 +195,7 @@ public class UserInterface {
         this.askForGoingOn();
         return ansComputer;
     }
- 
+
     /**
      *  pré-requis : this.displayRounds = true
      */
@@ -209,12 +210,12 @@ public class UserInterface {
         if(isHuman){
             return this.readDoubleBetween("\nJoueur " + playerNum + " - solde " + balance + " - quelle est ta mise", 0.0, balance);
         }
-        else{               
+        else{
             this.displayMessage("\nJoueur " + playerNum + " - solde " + balance + " - quelle est ta mise ? (0.0 à " + balance + ") ");
             return this.answerDoubleComputer(ansComputer);
         }
     }
- 
+
     /**
      * pré-requis : this.displayRounds = true
      */
@@ -231,7 +232,7 @@ public class UserInterface {
 
     //----------------------------------------------------------
 
-    // Remarque :Dans les méthode suivantes, comme tous les affichages se font avec 
+    // Remarque :Dans les méthode suivantes, comme tous les affichages se font avec
     //   this.displayMessage, ils ne sont faits que si this.displayRounds == true
 
     //----------------------------------------------------------
@@ -241,7 +242,7 @@ public class UserInterface {
      * Affiche l'information partielle du croupier au début du tour.
      */
     public void displayDealerUpCard(Card upCard) {
-        int visibleScore = upCard.minValue(); 
+        int visibleScore = upCard.minValue();
         this.displayMessage("\n" + "--- 🃏 Carte Découverte du Croupier ---");
         this.displayMessage("Le Croupier a une carte visible : " + upCard.toString());
         this.displayMessage("... et une carte cachée (Hole Card).");
@@ -257,7 +258,7 @@ public class UserInterface {
      * Affiche la carte piochée par le croupier pendant son tour de jeu, ainsi que son nouveau score
      */
     public void displayCardDrawnAndScoreDealer(Card card, int bestScore) {
-        this.displayMessage("Le croupier a tiré "   +  unOrUneCardName(card) + ", il a " + bestScore + " points."); 
+        this.displayMessage("Le croupier a tiré "   +  unOrUneCardName(card) + ", il a " + bestScore + " points.");
     }
 
     public void displayDealerFinalScore(int score) {
@@ -271,7 +272,7 @@ public class UserInterface {
      * Affiche l'état complet d'un joueur.
      * @param isFinalScore : permet de déterminer si 1 ou 2 valeurs de score sont à afficher
      */
-    public void displayPlayerStatus(Player p, boolean isFinalScore) {        
+    public void displayPlayerStatus(Player p, boolean isFinalScore) {
         this.displayMessage(p.playerToString(isFinalScore));
     }
 
@@ -279,13 +280,13 @@ public class UserInterface {
      * Affiche la carte piochée par le joueur et son nouveau score.
      */
     public void displayCardDrawnAndScorePlayer(Card card, String scorePlayer) {
-        this.displayMessage("Tu as tiré " +  unOrUneCardName(card)     + scorePlayer); 
+        this.displayMessage("Tu as tiré " +  unOrUneCardName(card)     + scorePlayer);
     }
-    
+
     /**
      * Affiche le bilan financier de la main pour un joueur.
      */
-    public void displayPlayerResult(double gain, double gainInsur, double balance, double bet, boolean insurance) {   
+    public void displayPlayerResult(double gain, double gainInsur, double balance, double bet, boolean insurance) {
         String message;
         if (gain == bet) message = "Égalité : tu récupères ta mise";
         else if (gain > 0) message = "Gagné ! Tu remportes " + gain + " €.";
@@ -295,12 +296,12 @@ public class UserInterface {
         if (insurance) {
             this.displayMessage("Tu t'es assuré contre un Black Jack du croupier.");
             if(gainInsur > 0){
-                this.displayMessage("Le croupier a fait un Blackjack, tu récupères 2 fois ta prime d'assurance, soit " + gainInsur + " €"); 
+                this.displayMessage("Le croupier a fait un Blackjack, tu récupères 2 fois ta prime d'assurance, soit " + gainInsur + " €");
             }
             else{
                 this.displayMessage("Le croupier n'a pas fait de Black Jack, tu ne récupères rien.");
-            }               
-        } 
+            }
+        }
         this.displayMessage("Nouveau Solde : " + balance + " €");
         if(balance <= 0.0) {
             this.displayMessage("Tu n'as plus d'argent, tu ne peux plus jouer !");

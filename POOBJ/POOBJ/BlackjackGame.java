@@ -1,9 +1,10 @@
+package POOBJ;
 /**
  * Classe Contrôleur qui orchestre le déroulement d'une session de Blackjack.
  * Elle gère l'enchaînement des phases (mises, distribution, tours, résultats)
  * et supervise le mode simulation pour tester la stratégie de l'IA.
  *
- * Remarque sur les scores paticuliers 
+ * Remarque sur les scores paticuliers
  * -------------------------------------------
  * Dans le rendu 1, un Blackjack est représenté par le score 22
  * et un dépassement de 21 points par le score 0 pour le croupier,
@@ -11,7 +12,7 @@
  * Ici (dernier rendu), pour les tableaux IA, un Blackjack est représenté par le score 22
  * et un dépassement de 21 points par le score 0 pour le croupier
  * et le joueur.
- * Pour le jeu de ce dernier rendu, le score est le nombre réel de points obtenus par le croupier 
+ * Pour le jeu de ce dernier rendu, le score est le nombre réel de points obtenus par le croupier
  * ou le joueur : un Blackjack est représenté par le score 21 et l'attribut hasBlackjack
  * égal à true, et un dépassement de 21 points par ce même score dépassant 21 points.
  */
@@ -24,7 +25,7 @@ public class BlackjackGame {
     private boolean displayRounds;  // true : mode interactif, false :  mode simulation (test de la stratégie)
     private UserInterface ui;
     private double coefBlackjack;   // Multiplicateur de gain pour un Blackjack
-    
+
     // Variables dédiées au suivi statistique (mode simulation)
     private double initialBalance;
     private double currentBalance;
@@ -44,7 +45,7 @@ public class BlackjackGame {
     }
 
     /**
-     * Action : Remet à zéro la main du croupier et de chaque joueur actif 
+     * Action : Remet à zéro la main du croupier et de chaque joueur actif
      *          avant de commencer un nouveau tour.
      */
     public void reset() {
@@ -52,10 +53,10 @@ public class BlackjackGame {
             if(p.active()){
                 p.reset();
             }
-        } 
+        }
         this.dealer.reset();
     }
-  
+
     /**
      * Action : Sollicite chaque joueur pour sa mise.
      * Si un joueur mise 0, il est retiré des joueurs actifs.
@@ -92,7 +93,7 @@ public class BlackjackGame {
      */
     public double processAndDisplayResults(){
         throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
-    } 
+    }
 
     /**
      * Action : Détermine si le jeu doit s'arrêter.
@@ -100,14 +101,14 @@ public class BlackjackGame {
      * En mode simulation : délègue à (appelle) roundsSimulation.
      * @return true si une nouvelle manche peut commencer, false sinon
      */
-    public boolean endOfRound(double balance) { 
+    public boolean endOfRound(double balance) {
 	throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
     }
 
     /**
      * Utilitaire pour arrondir un montant à 2 décimales (format monétaire).
      */
-    public static double round2digits(double x){ 
+    public static double round2digits(double x){
         return ((double) Math.round(x * 100)) / 100;
     }
 
@@ -129,23 +130,23 @@ public class BlackjackGame {
 
         this.ui.displayMessage("Collecte des mises...");
         this.collectBets();
-        
+
         if(nbActive == 0){
             this.ui.displayMessage("Aucun joueur actif pour commencer la partie.");
             return false;
         }
-        
+
         this.ui.displayMessage("Distribution des cartes...");
         Card upCard = this.dealInitialCards();
 
         this.displayAllVisibleCards(upCard);
-        
+
         this.ui.displayMessage("Tours des joueurs et du croupier...");
         this.playTurns(upCard.minValue());
-        
+
         this.ui.displayMessage("\n--> Résultats de la partie <--\n");
-        double balance = this.processAndDisplayResults(); 
-        
+        double balance = this.processAndDisplayResults();
+
         return this.endOfRound(balance);
     }
 
@@ -155,9 +156,9 @@ public class BlackjackGame {
      */
     public void play() {
         this.ui.displayMessage("\n    PREMIÈRE PARTIE");
-        while (this.playRound()) { 
+        while (this.playRound()) {
             this.ui.displayMessage("\n    NOUVELLE PARTIE ?");
-        } 
+        }
     }
 
 } // end class BlackjackGame

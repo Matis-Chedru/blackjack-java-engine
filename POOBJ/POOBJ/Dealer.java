@@ -1,3 +1,4 @@
+package POOBJ;
 
 /**
  * Représente le Croupier (la banque) du jeu.

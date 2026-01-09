@@ -1,6 +1,7 @@
+package POOBJ;
 /**
  * Représente un joueur de Blackjack, qu'il soit humain ou contrôlé par l'IA.
- * Gère le solde, la mise, la main de cartes et les décisions stratégiques 
+ * Gère le solde, la mise, la main de cartes et les décisions stratégiques
  * (tirer, s'arrêter, doubler sa mise, s'assurer ou abandonner).
  */
 public class Player {
@@ -18,7 +19,7 @@ public class Player {
     private boolean hasBlackjack;
     private boolean doubleBet;
     private boolean insurance;
-    private boolean surrender;  
+    private boolean surrender;
     private IA strategy;              // Instance de l'IA pour les décisions automatiques
 
 
@@ -50,8 +51,8 @@ public class Player {
      */
     public boolean displayMinScore(boolean isFinalScore){
         throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
-    } 
-    
+    }
+
     /**
      * Formate le score pour l'affichage.
      * @param isFinalScore Indique si c'est le score final.
@@ -64,7 +65,7 @@ public class Player {
     /**
      * @return État complet du joueur (numéro, solde, mise, assurance éventuelle, cartes et score).
      */
-    public String playerToString(boolean isFinalScore) { 
+    public String playerToString(boolean isFinalScore) {
         throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
     }
 
@@ -76,7 +77,7 @@ public class Player {
 	throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
     }
     public int bestScore() {
-	throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");	
+	throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
     }
 
     /** @return true si le joueur participe encore au jeu. */
@@ -104,7 +105,7 @@ public class Player {
      * @return true si le joueur quitte la table (mise nulle).
      */
     public boolean eliminatedWhenCollectingBet() {
-	throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire"); 
+	throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
     }
 
     /**
@@ -112,7 +113,7 @@ public class Player {
      *          Si oui, une seconde mise identique est prélevée.
      * Note : Doubler sa mise limite le joueur à piocher une seule et unique carte supplémentaire.
      */
-    public void chooseDoubleBet(){ 
+    public void chooseDoubleBet(){
         throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
     }
 
@@ -121,35 +122,35 @@ public class Player {
      * Pré-requis : La carte visible du croupier doit être un As.
      * Le coût est fixé au quart (1/4) de la mise actuelle.
      */
-    public void chooseInsurance(){       
-	throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");  
+    public void chooseInsurance(){
+	throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
     }
 
     /**
      * Action : Demande au joueur s'il souhaite abandonner le tour (Surrender).
      */
-    public void chooseToSurrender(){    
-	throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");                
+    public void chooseToSurrender(){
+	throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
     }
 
     /**
      * Action : Gère la phase où le joueur demande des cartes (Hit) ou s'arrête (Stand).
      * Si le joueur a doublé sa mise, il ne reçoit qu'une seule carte et la boucle s'arrête.
      */
-    public void playDrawingPhase(Dealer dealer){ 
+    public void playDrawingPhase(Dealer dealer){
         boolean draw = true;
         if(!this.doubleBet){
-            draw = this.ui.askForHitOrStand(this.human, this.strategy.chooseToDraw(this.minScore(), this.hasAnAce(), this.bestScore()));   
+            draw = this.ui.askForHitOrStand(this.human, this.strategy.chooseToDraw(this.minScore(), this.hasAnAce(), this.bestScore()));
         }
         while(draw){
             Card newCard = dealer.drawCard();
             this.takeCard(newCard);
             this.ui.displayCardDrawnAndScorePlayer(newCard, this.scoreToString(false));
             draw = false; // Par défaut, s'arrête (cas de double mise ou de score >= 21)
-            
+
             // Si pas de double mise et score < 21, on redemande au joueur
             if(!this.doubleBet && (this.bestScore() < 21)){
-                draw = this.ui.askForHitOrStand(this.human, this.strategy.chooseToDraw(this.minScore(), this.hasAnAce(), this.bestScore()));   
+                draw = this.ui.askForHitOrStand(this.human, this.strategy.chooseToDraw(this.minScore(), this.hasAnAce(), this.bestScore()));
             }
         }
         if (this.bestScore() > 21) {
@@ -169,12 +170,12 @@ public class Player {
     public void playTurn(Dealer dealer, int upCardMinValue){
         throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
     }
-    
+
     /**
      * Action : calcule le gain brut selon le score du joueur face au croupier, c'est-à-dire ce que reçoit
      *          le joueur à la fin de la partie y compris la récupération éventuelle de sa mise
      * @param dealer Le croupier (pour connaître son score et s'il a un Blackjack)
-     * @param coefBlackjack Le coefficient Blackjack (le coefficient pour une victoire sans Blackjack 
+     * @param coefBlackjack Le coefficient Blackjack (le coefficient pour une victoire sans Blackjack
      * est coefBlackjack - 0.5)
      * @return le gain du joueur
      * Exemples :
@@ -192,10 +193,10 @@ public class Player {
     public double calculateGain(Dealer dealer, double coefBlackjack) {
 	throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
     }
-    
+
     /**
-     * Action : calcule le gain brut lié à l'assurance, r, c'est-à-dire ce que reçoit le joueur 
-     *          concernant l'assurance  à la fin de la partie y compris la récupération éventuelle 
+     * Action : calcule le gain brut lié à l'assurance, r, c'est-à-dire ce que reçoit le joueur
+     *          concernant l'assurance  à la fin de la partie y compris la récupération éventuelle
      *          de sa prime d'assurance.
      * @param dealerHasBlackjack true ssi le croupier a un Blackjack
      * @return le gain du joueur lié à l'assurance
@@ -213,7 +214,7 @@ public class Player {
      */
     public double processAndDisplayResult(Dealer dealer, double coefBlackjack){
 	throw new RuntimeException("Méthode non implémentée ! Effacez cette ligne et écrivez le code nécessaire");
-    } 
+    }
 
 } // end class Player
 
