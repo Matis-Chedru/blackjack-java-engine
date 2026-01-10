@@ -1,5 +1,3 @@
-package POOBJ;
-
 import java.util.Random;
 
 public class IA {
@@ -212,6 +210,7 @@ public class IA {
      * Resultat: true si le joueur choisit de tirer et false sinon
      */
     public boolean chooseToDraw(int minScore, boolean hasAnAce, int bestScore) {
+        // Protection basique
         if (bestScore >= 21) return false;
 
         int aceInt = hasAnAce ? 1 : 0;
@@ -233,6 +232,9 @@ public class IA {
      * Resultat true si le joueur choisit d'abandonner et false sinon
      */
     public boolean chooseToSurrender(int minScore, boolean hasAnAce, int bestScore) {
+        // Protection
+        if (bestScore > 21) return false;
+
         double esperanceSiArrete = gainExpectedIfStands[bestScore][dealerCardMinValue];
         return esperanceSiArrete < -0.5;
     }
@@ -241,7 +243,7 @@ public class IA {
      * Pre-requis la carte visible du croupier est un as
      * Resultat true si le joueur choisit de s'assurer et false sinon
      * Mettre en commentaire ici la justification de votre resultat
-     * (calcul d'esperance simple) ==>
+     * (calcul d'esperance simple) ==> Non rentable statistiquement
      */
     public boolean chooseInsurance() {
         return false;
