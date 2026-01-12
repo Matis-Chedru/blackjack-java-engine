@@ -1,11 +1,12 @@
 /**
  * Représente un joueur de Blackjack, qu'il soit humain ou contrôlé par l'IA.
- * Gère le solde, la mise, la main de cartes et les décisions stratégiques.
+ * Gère le solde, la mise, la main de cartes et les décisions stratégiques
+ * (tirer, s'arrêter, doubler sa mise, s'assurer ou abandonner).
  */
 public class Player {
 
-    private int num;                  // Identifiant unique du joueur
-    private boolean active = true;    // Indique si le joueur est toujours dans le jeu
+    private int num;                  // Identifiant unique du joueur (1 à nbPlayers)
+    private boolean active = true;    // Indique si le joueur est toujours dans le jeu (solde > 0 et le joueur n'a jamais annoncé une mise nulle)
     private boolean human;            // true si le joueur est humain, false si c'est une IA
     private double balance;           // Solde courant du joueur en Euros
     private UserInterface ui;         // Lien vers l'interface utilisateur
@@ -19,6 +20,7 @@ public class Player {
     private boolean insurance;
     private boolean surrender;
     private IA strategy;              // Instance de l'IA pour les décisions automatiques
+
 
     /**
      * Constructeur du joueur.
@@ -37,6 +39,7 @@ public class Player {
 
     /**
      * Action : Réinitialisation avant une nouvelle partie.
+     * Vide la main et remet à zéro les drapeaux de décision (Blackjack, Double, Assurance, Abandon).
      */
     public void reset() {
         this.hand.reset();
@@ -47,10 +50,13 @@ public class Player {
     }
 
     /**
-     * Fonction pour l'affichage du score.
-     * Affiche les deux scores si l'As peut valoir 1 ou 11 et que le tour n'est pas fini.
+     * Fonction rajoutée pour l'affichage du score.
+     * @param isFinalScore true si le score affiché est le score définitif du tour.
+     * @return true si les deux valeurs (minScore et bestScore) doivent être affichées, false si seulebestScoreest à affichée.
+     * Note : Les deux scores sont affichés ssi ils sont différents et que le joueur peut encore choisir de tirer une carte ou non
+     * (il n'a pas doublé sa mise, n'a pas atteint ni dépassé 21 points et son score n'est pas définitif).
      */
-    public boolean displayMinScore(boolean isFinalScore) {
+    public boolean displayMinScore(boolean isFinalScore){
         return (this.minScore() != this.bestScore())
             && !isFinalScore
             && !this.doubleBet
@@ -59,8 +65,10 @@ public class Player {
 
     /**
      * Formate le score pour l'affichage.
+     * @param isFinalScore Indique si c'est le score final.
+     * @return Une chaîne type ", tu as 7 ou 17 points." ou ", tu as 17 points."
      */
-    public String scoreToString(boolean isFinalScore) {
+    public String scoreToString(boolean isFinalScore){
         if (displayMinScore(isFinalScore)) {
             return "Tu as " + this.minScore() + " ou " + this.bestScore() + " points.";
         } else {
@@ -69,7 +77,7 @@ public class Player {
     }
 
     /**
-     * @return État complet du joueur pour l'affichage.
+     * @return État complet du joueur (numéro, solde, mise, assurance éventuelle, cartes et score).
      */
     public String playerToString(boolean isFinalScore) {
         String type = this.human ? "Humain" : "IA";
@@ -89,20 +97,29 @@ public class Player {
         return this.hand.bestScore();
     }
 
+    /** @return true si le joueur participe encore au jeu. */
     public boolean active() {
         return this.active;
     }
 
+    /**
+     * Action : Ajoute une carte à la main du joueur.
+     */
     public void takeCard(Card card) {
         this.hand.addCard(card);
     }
 
+    /**
+     * Action : Retire définitivement le joueur du jeu.
+     */
     public void eliminate() {
         this.active = false;
     }
 
     /**
-     * Demande la mise initiale au joueur.
+     * Action : Demande la mise initiale au joueur.
+     * Si la mise est de 0, le joueur est éliminé. Sinon, la mise est déduite du solde.
+     * @return true si le joueur quitte la table (mise nulle).
      */
     public boolean eliminatedWhenCollectingBet() {
         double iaBet = 0.0;
@@ -123,9 +140,11 @@ public class Player {
     }
 
     /**
-     * Propose au joueur de doubler sa mise.
+     * Action : Propose au joueur de doubler sa mise.
+     * Si oui, une seconde mise identique est prélevée.
+     * Note : Doubler sa mise limite le joueur à piocher une seule et unique carte supplémentaire.
      */
-    public void chooseDoubleBet() {
+    public void chooseDoubleBet(){
         if (this.balance >= this.bet) {
             boolean choice;
             if (this.human) {
@@ -144,9 +163,11 @@ public class Player {
     }
 
     /**
-     * Gère l'option d'assurance.
+     * Action : Gère l'option d'assurance contre le Blackjack du croupier.
+     * Pré-requis : La carte visible du croupier doit être un As.
+     * Le coût est fixé au quart (1/4) de la mise actuelle.
      */
-    public void chooseInsurance() {
+    public void chooseInsurance(){
         double insuranceCost = this.bet / 2.0;
         if (this.balance >= insuranceCost) {
             boolean choice;
@@ -165,9 +186,9 @@ public class Player {
     }
 
     /**
-     * Demande au joueur s'il souhaite abandonner le tour.
+     * Action : Demande au joueur s'il souhaite abandonner le tour (Surrender).
      */
-    public void chooseToSurrender() {
+    public void chooseToSurrender(){
         boolean choice;
         if (this.human) {
             choice = this.ui.askForSurrender(true, this.bet, false);
@@ -182,9 +203,10 @@ public class Player {
     }
 
     /**
-     * Gère la phase de pioche (Hit or Stand).
+     * Action : Gère la phase où le joueur demande des cartes (Hit) ou s'arrête (Stand).
+     * Si le joueur a doublé sa mise, il ne reçoit qu'une seule carte et la boucle s'arrête.
      */
-    public void playDrawingPhase(Dealer dealer) {
+    public void playDrawingPhase(Dealer dealer){
         boolean draw = true;
 
         // Si double mise, on tire une seule carte et on s'arrête
@@ -225,15 +247,19 @@ public class Player {
 
         if (this.bestScore() > 21) {
             this.ui.displayMessage("Tu as dépassé 21 points !");
-        } else {
+        }
+        else if (this.displayMinScore(false)){
             this.ui.displayMessage("Tu as finalement " + this.bestScore() + " points.");
         }
     }
 
     /**
-     * Orchestre le tour complet du joueur.
+     * Action : Orchestre le tour complet du joueur.
+     * Séquence : Initialisation stratégie IA -> Vérification Blackjack -> Double mise -> Assurance -> Abandon -> Pioche.
+     * @param dealer Le croupier (pour piocher des cartes).
+     * @param upCardMinValue Valeur de la carte visible du croupier.
      */
-    public void playTurn(Dealer dealer, int upCardMinValue) {
+    public void playTurn(Dealer dealer, int upCardMinValue){
         // Initialisation de l'IA si nécessaire
         if (!this.human) {
             this.strategy = new IA(upCardMinValue);
@@ -269,7 +295,23 @@ public class Player {
     }
 
     /**
-     * Calcule le gain brut.
+     * Action : calcule le gain brut selon le score du joueur face au croupier, c'est-à-dire ce que reçoit
+     * le joueur à la fin de la partie y compris la récupération éventuelle de sa mise
+     * @param dealer Le croupier (pour connaître son score et s'il a un Blackjack)
+     * @param coefBlackjack Le coefficient Blackjack (le coefficient pour une victoire sans Blackjack
+     * est coefBlackjack - 0.5)
+     * @return le gain du joueur
+     * Exemples :
+     ---------------
+     * - this.bestScore() = 22  ---> retourne 0.0 (le joueur a dépassé 21 points)
+     *
+     * - this.bestScore() = 21, this.hasBlackjack = true, dealer.bestScore() = 20,
+     * this.bet = 10 et coefBlackjack = 3  ---> retourne 3 * 10 = 30
+     * (le joueur a gagné avec un Blackjack)
+     *
+     * - this.bestScore() = 21, this.hasBlackjack = false, dealer.bestScore() = 20,
+     * this.bet = 5 et coefBlackjack = 2.5  ---> retourne (2.5 - 0.5) * 5 = 10
+     * (le joueur a gagné sans Blackjack)
      */
     public double calculateGain(Dealer dealer, double coefBlackjack) {
         if (this.surrender) {
@@ -299,6 +341,13 @@ public class Player {
         return 0.0; // Défaite
     }
 
+    /**
+     * Action : calcule le gain brut lié à l'assurance, r, c'est-à-dire ce que reçoit le joueur
+     * concernant l'assurance  à la fin de la partie y compris la récupération éventuelle
+     * de sa prime d'assurance.
+     * @param dealerHasBlackjack true ssi le croupier a un Blackjack
+     * @return le gain du joueur lié à l'assurance
+     */
     public double calculateGainInsur(boolean dealerHasBlackjack) {
         if (this.insurance && dealerHasBlackjack) {
             return (this.bet / 2.0) * 3.0; // Gain assurance
@@ -306,7 +355,14 @@ public class Player {
         return 0.0;
     }
 
-    public double processAndDisplayResult(Dealer dealer, double coefBlackjack) {
+    /**
+     * Action : Calcule les gains finaux, met à jour le solde et affiche le bilan du tour.
+     * Élimine le joueur si son solde tombe à zéro.
+     * @param dealer Le croupier
+     * @param coefBlackjack Le coefficient Blackjack
+     * @return le nouveau solde du joueur
+     */
+    public double processAndDisplayResult(Dealer dealer, double coefBlackjack){
         double turnGain = this.calculateGain(dealer, coefBlackjack);
         double insurGain = this.calculateGainInsur(dealer.hasBlackjack());
 
@@ -321,4 +377,5 @@ public class Player {
 
         return this.balance;
     }
-}
+
+} // end class Player

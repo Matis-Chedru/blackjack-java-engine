@@ -1,26 +1,45 @@
 /**
  * Classe Contrôleur qui orchestre le déroulement d'une session de Blackjack.
- * Gère les phases de jeu (mises, distribution, tours, résultats) et la simulation.
+ * Elle gère l'enchaînement des phases (mises, distribution, tours, résultats)
+ * et supervise le mode simulation pour tester la stratégie de l'IA.
+ *
+ * Remarque sur les scores paticuliers
+ * -------------------------------------------
+ * Dans le rendu 1, un Blackjack est représenté par le score 22
+ * et un dépassement de 21 points par le score 0 pour le croupier,
+ * le score -1 pour le joueur
+ * Ici (dernier rendu), pour les tableaux IA, un Blackjack est représenté par le score 22
+ * et un dépassement de 21 points par le score 0 pour le croupier
+ * et le joueur.
+ * Pour le jeu de ce dernier rendu, le score est le nombre réel de points obtenus par le croupier
+ * ou le joueur : un Blackjack est représenté par le score 21 et l'attribut hasBlackjack
+ * égal à true, et un dépassement de 21 points par ce même score dépassant 21 points.
  */
+
 public class BlackjackGame {
 
     private Player[] players;       // Tableau des joueurs
-    private Dealer dealer;          // Le croupier
-    private int nbActive;           // Nombre de joueurs encore en jeu
-    private boolean displayRounds;  // Mode interactif (true) ou simulation (false)
+    private Dealer dealer;          // Le croupier (la banque)≈Ò
+    private int nbActive;           // Nombre de joueurs encore dans le jeu
+    private boolean displayRounds;  // true : mode interactif, false :  mode simulation (test de la stratégie)
     private UserInterface ui;
-    private double coefBlackjack;   // Multiplicateur en cas de Blackjack
+    private double coefBlackjack;   // Multiplicateur de gain pour un Blackjack
 
-    // Variables pour les statistiques de simulation
+    // Variables dédiées au suivi statistique (mode simulation)
     private double initialBalance;
     private double currentBalance;
     private int nbRounds;
     private int nbWinningRounds;
 
+
+    // --- Constructeur ---
+
     /**
      * Initialise une nouvelle session de jeu.
+     * pré-requis : 1 <= coefBlackjack <= 5 et 1 <= initialBalance <= 10000
      */
-    public BlackjackGame(Player[] players, Dealer dealer, boolean displayRounds, UserInterface ui, double coefBlackjack, double initialBalance) {
+    public BlackjackGame(Player[] players, Dealer dealer, boolean displayRounds, UserInterface ui,
+                         double coefBlackjack, double initialBalance) {
         this.players = players;
         this.dealer = dealer;
         this.displayRounds = displayRounds;
@@ -41,11 +60,12 @@ public class BlackjackGame {
     }
 
     /**
-     * Réinitialise les mains pour un nouveau tour.
+     * Action : Remet à zéro la main du croupier et de chaque joueur actif
+     * avant de commencer un nouveau tour.
      */
     public void reset() {
         for (Player p : this.players) {
-            if (p.active()) {
+            if(p.active()){
                 p.reset();
             }
         }
@@ -53,7 +73,8 @@ public class BlackjackGame {
     }
 
     /**
-     * Demande les mises aux joueurs actifs.
+     * Action : Sollicite chaque joueur pour sa mise.
+     * Si un joueur mise 0, il est retiré des joueurs actifs.
      */
     public void collectBets() {
         for (Player p : this.players) {
@@ -67,8 +88,8 @@ public class BlackjackGame {
     }
 
     /**
-     * Distribue les deux premières cartes (classique).
-     * @return La carte visible du croupier.
+     * Action : Distribue les deux premières cartes à tout le monde.
+     * @return La première carte visible du croupier (Up-Card).
      */
     public Card dealInitialCards() {
         // 1ère carte pour les joueurs
@@ -95,6 +116,9 @@ public class BlackjackGame {
         return upCard;
     }
 
+    /**
+     * Action : Affiche l'état initial du tour (état du jeu des joueurs et carte visible du croupier).
+     */
     public void displayAllVisibleCards(Card upCard) {
         this.ui.displayDealerUpCard(upCard);
         for (Player p : this.players) {
@@ -105,14 +129,16 @@ public class BlackjackGame {
         this.ui.displayMessage("\n");
     }
 
-    /**
-     * Gère les tours de parole.
+    /** Action : Gère le tour de parole de chaque joueur, puis celui du croupier.
+     * @param upCardMinValue Valeur de la carte visible du croupier pour la stratégie et l'assurance.
      */
     public void playTurns(int upCardMinValue) {
         // Tour des joueurs
         for (Player p : this.players) {
             if (p.active()) {
-                this.ui.displayMessage("\n--- Tour du Joueur " + p.playerToString(false).split(" ")[1] + " ---");
+                // Pour récupérer le nom du joueur, on parse la chaine (un peu hacky mais fonctionnel ici)
+                String playerName = p.playerToString(false).split(" ")[1];
+                this.ui.displayMessage("\n--- Tour du Joueur " + playerName + " ---");
                 p.playTurn(this.dealer, upCardMinValue);
             }
         }
@@ -123,9 +149,10 @@ public class BlackjackGame {
     }
 
     /**
-     * Calcule les gains et met à jour les soldes.
+     * Action : Orchestre le calcul des gains (Modèle) et leur affichage (Vue).
+     * @return Le solde du dernier joueur traité (utile pour la simulation mono-joueur).
      */
-    public double processAndDisplayResults() {
+    public double processAndDisplayResults(){
         double lastBalance = 0.0;
         for (Player p : this.players) {
             if (p.active()) {
@@ -143,7 +170,10 @@ public class BlackjackGame {
     }
 
     /**
-     * Vérifie si le jeu doit continuer.
+     * Action : Détermine si le jeu doit s'arrêter.
+     * En mode interactif : s'arrête si plus de joueurs actifs.
+     * En mode simulation : délègue à (appelle) roundsSimulation.
+     * @return true si une nouvelle manche peut commencer, false sinon
      */
     public boolean endOfRound(double balance) {
         if (this.nbActive == 0) {
@@ -158,12 +188,16 @@ public class BlackjackGame {
         return this.ui.readBoolean("Voulez-vous jouer une nouvelle manche");
     }
 
-    public static double round2digits(double x) {
+    /**
+     * Utilitaire pour arrondir un montant à 2 décimales (format monétaire).
+     */
+    public static double round2digits(double x){
         return ((double) Math.round(x * 100)) / 100;
     }
 
-    /**
-     * Logique d'arrêt pour la simulation IA.
+    /** Logique de test de l'IA : Calcule les statistiques de performance de la stratégie.
+     * Conditions d'arrêt : Faillite, Solde doublé, ou limite de 10 x le solde en nombre de parties.
+     * @return true si une nouvelle partie peut commencer, false sinon.
      */
     public boolean roundsSimulation(double balance) {
         this.nbRounds++;
@@ -188,20 +222,21 @@ public class BlackjackGame {
     }
 
     /**
-     * Déroulement d'une partie complète.
+     * Action : Déroule un cycle complet d'une partie.
+     * @return true si une nouvelle partie peut commencer, false sinon.
      */
     public boolean playRound() {
         this.reset();
 
         if (this.displayRounds) {
-            this.ui.displayMessage("\n--- Nouvelle partie ---\n");
+            this.ui.displayMessage("\n--- Nouvelle partie : Réinitialisation effectuée ---\n");
             this.ui.displayMessage("Collecte des mises...");
         }
 
         this.collectBets();
 
-        if (this.nbActive == 0) {
-            this.ui.displayMessage("Aucun joueur actif.");
+        if(nbActive == 0){
+            this.ui.displayMessage("Aucun joueur actif pour commencer la partie.");
             return false;
         }
 
@@ -219,29 +254,26 @@ public class BlackjackGame {
         this.displayAllVisibleCards(upCard);
 
         if (this.displayRounds) {
-            this.ui.displayMessage("Tours de jeu...");
+            this.ui.displayMessage("Tours des joueurs et du croupier...");
         }
 
         this.playTurns(upCard.minValue());
 
-        this.ui.displayMessage("\n--> Résultats <--");
+        this.ui.displayMessage("\n--> Résultats de la partie <--\n");
         double balance = this.processAndDisplayResults();
 
         return this.endOfRound(balance);
     }
 
+    /**
+     * Point d'entrée pour lancer la session de jeu.
+     * Boucle tant que les conditions de fin (endOfRound) ne sont pas remplies.
+     */
     public void play() {
-        this.ui.displayMessage("\n    DÉBUT DU JEU");
+        this.ui.displayMessage("\n    PREMIÈRE PARTIE");
         while (this.playRound()) {
-            if (this.displayRounds) {
-                this.ui.displayMessage("\n    PARTIE SUIVANTE");
-            }
+            this.ui.displayMessage("\n    NOUVELLE PARTIE ?");
         }
     }
-
-    // Accesseurs pour les stats si besoin externe
-    public double getCurrentBalance() { return this.currentBalance; }
-    public int getNbRounds() { return this.nbRounds; }
-    public int getNbWinningRounds() { return this.nbWinningRounds; }
 
 } // end class BlackjackGame

@@ -1,97 +1,105 @@
 import java.util.Random;
 
 /**
- * Structure de données stockant une suite de cartes.
- * Sert de base pour les mains (Hand) et le sabot (Shoe).
+ * Structure de données de base stockant une suite de cartes.
+ * Utilisée à la fois pour les mains (Hand) et pour le sabot (Shoe).
  */
 public class CardSequence {
 
-    protected Card[] cards;
-    protected int nbCards;
+    private Card[] seq;         // Tableau de stockage des objets Card
+    private int nbCards;        // Nombre effectif de cartes actuellement dans la séquence
+    private boolean isInAHand;  // Distingue le comportement (Main vs Sabot)
 
     public static Random random = new Random();
 
-    public CardSequence(int capacity) {
-        this.cards = new Card[capacity];
+    /**
+     * Pré-requis : nbCardsMax >= 0
+     * @param nbCardsMax Capacité maximale du tableau.
+     * @param isInAH Indique si la séquence appartient à une main (true) ou un sabot (false).
+     */
+    public CardSequence(int nbCardsMax, boolean isInAH){
+        this.seq = new Card[nbCardsMax];
         this.nbCards = 0;
+        this.isInAHand = isInAH;
     }
 
-    CardSequence(int capacity, boolean isHand) {
-        this(capacity);
+    /**
+     * Action : Réinitialise la séquence.
+     * Si c'est une main, elle devient vide.
+     * Si c'est un sabot, elle redevient pleine et est mélangée.
+     */
+    public void reset(){
+        if(this.isInAHand){
+            // Vider la main
+            for (int i = 0; i < this.nbCards; i++) {
+                this.seq[i] = null;
+            }
+            this.nbCards = 0;
+        } else {
+            // Remet le sabot à 0 : dans ce cas, le reset vide juste les compteurs.
+            // La logique de remplissage spécifique aux "decks" doit être gérée ailleurs ou via addCard
+            // MAIS comme on ne peut pas modifier la signature, on vide tout ici pour le sabot aussi,
+            // et on s'attend à ce que le code appelant (Shoe) refasse le plein via addCard.
+            for (int i = 0; i < this.nbCards; i++) {
+                this.seq[i] = null;
+            }
+            this.nbCards = 0;
+        }
     }
 
-    public void addCard(Card card) {
-        if (this.nbCards < this.cards.length) {
-            this.cards[this.nbCards] = card;
+    /**
+     * @return Chaîne listant le nom de toutes les cartes présentes.
+     */
+    public String toString(){
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < this.nbCards; i++) {
+            if (this.seq[i] != null) {
+                sb.append(this.seq[i].toString()).append(" ");
+            }
+        }
+        return sb.toString();
+    }
+
+    /**
+     * Pré-requis : this.nbCards < this.seq.length
+     * Action : Ajoute une carte à la fin de la séquence.
+     * @param newCard La carte à ajouter.
+     */
+    public void addCard(Card newCard){
+        if (this.nbCards < this.seq.length) {
+            this.seq[this.nbCards] = newCard;
             this.nbCards++;
         }
     }
 
-    public void removeCard(int index) {
-        if (index < 0 || index >= this.nbCards) {
-            return;
-        }
-        for (int i = index; i < this.nbCards - 1; i++) {
-            this.cards[i] = this.cards[i + 1];
-        }
-        this.cards[this.nbCards - 1] = null;
-        this.nbCards--;
-    }
-
-    Card removeCard() {
+    /**
+     * Pré-requis : this.nbCards > 0
+     * Action : Retire et renvoie la dernière carte de la séquence.
+     * @return La carte retirée.
+     */
+    public Card removeCard(){
         if (this.nbCards == 0) return null;
 
         int lastIndex = this.nbCards - 1;
-        Card c = this.cards[lastIndex];
+        Card c = this.seq[lastIndex];
 
-        this.cards[lastIndex] = null;
+        this.seq[lastIndex] = null;
         this.nbCards--;
 
         return c;
     }
 
-    public void clear() {
-        for (int i = 0; i < this.nbCards; i++) {
-            this.cards[i] = null;
-        }
-        this.nbCards = 0;
-    }
-
-    public void reset() {
-        this.clear();
-    }
-
-    public boolean isEmpty() {
-        return this.nbCards == 0;
-    }
-
-    public int getCount() {
-        return this.nbCards;
-    }
-
-    Card getCard(int index) {
-        if (index >= 0 && index < this.nbCards) {
-            return this.cards[index];
-        }
-        return null;
-    }
-
-    public void shuffle() {
+    /**
+     * Pré-requis : this.isInAHand = false
+     * Action : Mélange aléatoirement les cartes du tableau (algorithme de permutation).
+     */
+    public void shuffleCards(){
         for (int i = this.nbCards - 1; i > 0; i--) {
             int j = random.nextInt(i + 1);
-            Card temp = this.cards[i];
-            this.cards[i] = this.cards[j];
-            this.cards[j] = temp;
+            Card temp = this.seq[i];
+            this.seq[i] = this.seq[j];
+            this.seq[j] = temp;
         }
     }
 
-    public String toString() {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < this.nbCards; i++) {
-            if (this.cards[i] != null) {
-                sb.append(this.cards[i].toString()).append(" ");
-            }
-        }
-        return sb.toString();
-    }
-}
+} // end class CardSequence

@@ -1,66 +1,78 @@
+import java.util.ArrayList;
+
 /**
- * Représente la main d'un joueur ou du croupier.
+ * Représente la main d'un joueur ou du croupier durant une partie.
+ * Gère dynamiquement le calcul des scores (minimal et optimal).
  */
 public class Hand {
 
-    private CardSequence cards;
-    private int minScore;
-    private boolean hasAnAce;
-    private int bestScore;
+    private CardSequence cards; // La séquence de cartes contenue dans la main
+    private int minScore;       // Somme des points en comptant l'As pour 1
+    private boolean hasAnAce;   // Indique si la main contient au moins un As
+    private int bestScore;      // Meilleur score possible sans dépasser 21 (As valant 1 ou 11)
 
+    /**
+     * Constructeur : crée une main vide pouvant contenir jusqu'à nbCardsMax.
+     * @param nbCardsMax Nombre maximum de cartes (typiquement 21 pour un joueur).
+     */
     public Hand(int nbCardsMax) {
         this.cards = new CardSequence(nbCardsMax, true); // true = c'est une main
         this.reset();
     }
 
+    /**
+     * Action : Vide la main et réinitialise les scores à zéro.
+     */
     public void reset() {
-        this.cards.reset(); // CardSequence.reset(true) met nbCards à 0
+        this.cards.reset();
         this.minScore = 0;
         this.hasAnAce = false;
         this.bestScore = 0;
     }
 
-    public void addCard(Card c) {
-        this.cards.addCard(c);
-        this.updateScores();
-    }
-
-    private void updateScores() {
-        this.minScore = 0;
-        this.hasAnAce = false;
-        this.bestScore = 0;
-        int count = this.cards.getCount();
-
-        for (int i = 0; i < count; i++) {
-            Card c = this.cards.getCard(i);
-
-             // CORRECTION : On retire le check !c.isHidden() car isHidden n'existe plus dans Card
-             // On vérifie juste que la carte existe (non null)
-            if (c != null) {
-                this.minScore += c.minValue();
-                if (c.isAnAce()) {
-                    this.hasAnAce = true;
-                }
-                this.bestScore += c.minValue();
-            }
-        }
-
-        if (this.hasAnAce && this.minScore + 10 <= 21) {
-            this.bestScore += 10;
-        } else {
-            this.bestScore = this.minScore;
-        }
-    }
-
-    public int minScore() { return this.minScore; }
-    public boolean hasAnAce() { return this.hasAnAce; }
-    public int bestScore() { return this.bestScore; }
-
-    public String cardsAsString() {
+    /**
+     * @return Une représentation textuelle des cartes présentes dans la main.
+     */
+    public String cardsAsString(){
         return this.cards.toString();
     }
 
-    public String toString() {
-        return cardsAsString() + " (Score: " + bestScore + ")";
+    /**
+     * Action : Ajoute une carte à la main et met à jour les scores.
+     * @param c La carte tirée du sabot.
+     */
+    public void addCard(Card c) {
+        if(c != null){
+            this.cards.addCard(c);
+
+            // Mise à jour incrémentale des scores (seule façon de faire sans getCard)
+            this.minScore += c.minValue();
+            if (c.isAnAce()) {
+                this.hasAnAce = true;
+            }
+
+            // Recalcul du bestScore
+            if (this.hasAnAce && this.minScore + 10 <= 21) {
+                this.bestScore = this.minScore + 10;
+            } else {
+                this.bestScore = this.minScore;
+            }
+        }
     }
-}
+
+    /** @return Le score minimal (As = 1). */
+    public int minScore() {
+        return this.minScore;
+    }
+
+    /** @return Vrai si la main possède au moins un As. */
+    public boolean hasAnAce(){
+        return this.hasAnAce;
+    }
+
+    /** @return Le score optimal (As = 11 si possible). */
+    public int bestScore() {
+        return this.bestScore;
+    }
+
+} // end class Hand

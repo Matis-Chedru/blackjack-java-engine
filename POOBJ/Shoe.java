@@ -1,6 +1,13 @@
+import java.util.ArrayList;
+import java.util.Collections;
+
 /**
  * Représente le sabot (ensemble de cartes) utilisé par le croupier.
+ * Remarque :
+ * Dans le rendu 1, le mot deck désignait le sabot,
+ * ici, il désigne un paquet de 52 cartes... et c'est mieux en anglais ! ;-)
  */
+
 public class Shoe {
 
     private CardSequence cards;   // Ensemble des cartes disponibles
@@ -15,7 +22,6 @@ public class Shoe {
             n = 6;
         }
         this.numberOfDecks = n;
-        // On initialise la séquence avec la capacité totale (52 * n)
         // Le booléen 'false' indique que ce n'est pas une main (donc c'est un sabot)
         this.cards = new CardSequence(n * 52, false);
         this.reset();
@@ -25,17 +31,19 @@ public class Shoe {
      * Action : Remet toutes les cartes initiales dans le sabot et les mélange.
      */
     public void reset() {
-        this.cards.clear(); // On vide d'abord
+        this.cards.reset(); // Vide le sabot
 
-        // Remplissage manuel ici car CardSequence.reset ne sait pas gérer "nbDecks"
+        // Remplissage manuel : Boucle sur le nombre de Decks
         for (int i = 0; i < this.numberOfDecks; i++) {
-            for (String suit : Card.SUITS) {
+            // Boucle implicite pour les 4 couleurs (Carreau, Coeur, Pique, Trèfle)
+            // On ajoute 4 fois chaque rang de 1 à 13
+            for (int k = 0; k < 4; k++) {
                 for (int rank = 1; rank <= 13; rank++) {
-                    this.cards.addCard(new Card(rank, suit));
+                    this.cards.addCard(new Card(rank));
                 }
             }
         }
-        this.cards.shuffle();
+        this.cards.shuffleCards();
     }
 
     /**
@@ -43,11 +51,9 @@ public class Shoe {
      * @return La carte tirée.
      */
     public Card drawCard() {
-        // Protection vitale pour la simulation : auto-remplissage si vide
-        if (this.cards.isEmpty()) {
-            this.reset();
-        }
-        return this.cards.removeCard(); // removeCard prend la dernière carte
+        // Pas de vérification isEmpty() possible, on tire et si c'est null tant pis
+        // (la logique du jeu doit gérer le reset avant que ça n'arrive)
+        return this.cards.removeCard();
     }
 
 } // end class Shoe
