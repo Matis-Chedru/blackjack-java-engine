@@ -11,9 +11,8 @@ public class Shoe {
      * @param n Nombre de paquets (entre 1 et 8).
      */
     public Shoe(int n) {
-        // Validation basique comme dans le squelette
         if (n < 1 || n > 8) {
-            n = 6; // Valeur par défaut si hors bornes
+            n = 6;
         }
         this.numberOfDecks = n;
         // On initialise la séquence avec la capacité totale (52 * n)
