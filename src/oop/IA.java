@@ -78,7 +78,7 @@ public class IA {
             else bestScore = currentScore;
 
             if (bestScore > 21) {
-                return 0; // > 21 (y=0)
+                return 0;
             }
         }
 
