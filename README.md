@@ -82,7 +82,7 @@ blackjack-java-engine/
 
 ### 1. Cloner le dépôt
 ```bash
-git clone https://github.com/ton-username/blackjack-java-engine.git
+git clone [https://github.com/Matis-Chedru/blackjack-java-engine.git](https://github.com/Matis-Chedru/blackjack-java-engine.git)
 cd blackjack-java-engine
 ```
 
@@ -108,5 +108,5 @@ java -cp bin ExtendedBlackjack
 
 Projet universitaire réalisé en binôme dans le cadre du **BUT Informatique (parcours RACDV)** à l'**IUT de Montpellier**.
 
-* **Matis CHEDRU** : Contrôleur de partie (`BlackjackGame`), gestion des joueurs (`Player`), formalisation des règles de gain et intégration des algorithmes de décision de l'IA.
+* [**Matis CHEDRU**](https://github.com/Matis-Chedru) : Contrôleur de partie (`BlackjackGame`), gestion des joueurs (`Player`), formalisation des règles de gain et intégration des algorithmes de décision de l'IA.
 * **Tiphaine GREZE** : Modélisation des structures de données (`Card`, `CardSequence`, `Shoe`, `Hand`, `Dealer`) et calculs de la matrice de simulation Monte-Carlo (`computeLineDealerSP`, `checkSameProba`).
